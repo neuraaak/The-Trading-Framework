@@ -2,9 +2,20 @@
 
 from collections.abc import Iterator, Sequence
 from decimal import Decimal
+from itertools import pairwise
+from statistics import mean, stdev
 from typing import Any
 
-__all__ = ["Journal", "exposure", "financing", "performance"]
+__all__ = [
+    "Journal",
+    "exposure",
+    "financing",
+    "performance",
+    "returns",
+    "risk_adjusted",
+    "trade_results",
+    "trade_statistics",
+]
 
 type Journal = Sequence[dict[str, Any]]
 
@@ -58,3 +69,69 @@ def exposure(journal: Journal) -> dict[str, Any]:
 def financing(journal: Journal) -> Decimal:
     """Cumulated carry costs, already deducted from cash and thus from the return."""
     return sum((line.get("financing", Decimal(0)) for line in journal), Decimal(0))
+
+
+def returns(journal: Journal, capital: Decimal) -> list[Decimal]:
+    """Return of the portfolio value from one close to the next, capital first."""
+    values = [capital, *(line["value"] for line in journal)]
+    return [after / before - 1 for before, after in pairwise(values)]
+
+
+def risk_adjusted(
+    journal: Journal, capital: Decimal, periods_per_year: int
+) -> dict[str, Decimal | None]:
+    """Annualised Sharpe and Sortino ratios, cash earning no interest.
+
+    Sharpe divides the mean return by its sample standard deviation; Sortino by
+    the root mean square of the negative returns, over every session. Each ratio
+    is None when its denominator is zero or undefined.
+    """
+    series = returns(journal, capital)
+    scale = Decimal(periods_per_year).sqrt()
+    average = mean(series)
+    spread = stdev(series) if len(series) > 1 else Decimal(0)
+    downside = (
+        sum((min(r, Decimal(0)) ** 2 for r in series), Decimal(0)) / len(series)
+    ).sqrt()
+    return {
+        "sharpe": average / spread * scale if spread else None,
+        "sortino": average / downside * scale if downside else None,
+    }
+
+
+def trade_results(journal: Journal, capital: Decimal) -> list[Decimal]:
+    """Net result of each trade, from leaving flat to returning flat.
+
+    Costs and carry paid while the position is open count in the trade.
+    """
+    results, held, cash, entry = [], 0, capital, capital
+    for line in journal:
+        after_open = line["target"] if line["order"]["action"] in _TRADES else held
+        events = (
+            (after_open, line["cash_after_open"]),
+            (line["position"], line["cash"]),
+        )
+        for position, now in events:
+            if position and not held:
+                entry = cash
+            elif held and not position:
+                results.append(now - entry)
+            held, cash = position, now
+    return results
+
+
+def trade_statistics(journal: Journal, capital: Decimal) -> dict[str, Any]:
+    """Trades, win rate, profit factor and expectancy; None without a trade or loss."""
+    results = trade_results(journal, capital)
+    gains = sum((r for r in results if r > 0), Decimal(0))
+    losses = -sum((r for r in results if r < 0), Decimal(0))
+    n = len(results)
+    factor = gains / losses if losses else None
+    if factor is not None and not gains:
+        factor = Decimal(0)  # 0 / x keeps x's exponent, 0E+24 in the reports
+    return {
+        "trades": n,
+        "win_rate_pct": 100 * Decimal(sum(r > 0 for r in results)) / n if n else None,
+        "profit_factor": factor,
+        "expectancy_usd": sum(results, Decimal(0)) / n if n else None,
+    }

@@ -76,3 +76,5 @@ The strategy leads the equal-exposure reference in the flat or falling years 202
 - The run is a replay test: `scripts/walk_forward.py` reproduces `walk-forward.json` identically.
 
 Each fold starts flat and liquidates at its last close. It thus pays one round trip a year more than a continuous backtest: for one ounce, 0.60 USD out of 5,000, or 0.01 point.
+
+The metrics of framing §17 were added to every fold afterwards, without changing a threshold or a verdict: [Performance metrics](metrics.md).
