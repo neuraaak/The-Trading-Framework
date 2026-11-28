@@ -13,8 +13,8 @@ The strategy becomes a **deterministic reference** of the framework, with no fur
 | Layer | Modules | Role |
 | --- | --- | --- |
 | `domain` | `market`, `orders`, `portfolio`, `risk`, `strategies`, `metrics` | Pure logic: bars, orders and fills, portfolio, risk veto, strategies and metrics |
-| `application` | `ports`, `backtest` | `BarSource` and `Broker` ports, and the backtest use case |
-| `infrastructure` | `data`, `execution` | Touhid-HZ and EV Trading Labs adapters, source collection, simulated broker |
+| `application` | `ports`, `backtest`, `walk_forward` | `BarSource` and `Broker` ports, and the backtest and [walk-forward](walk-forward.md) use cases |
+| `infrastructure` | `data`, `execution` | Touhid-HZ and EV Trading Labs adapters, their splicing, source collection, simulated broker |
 
 Dependencies always point inward: infrastructure, then application, then domain. Import-linter contracts check it, together with the independence of the risk manager from strategies, portfolio and metrics, and the independence of data adapters from execution adapters.
 

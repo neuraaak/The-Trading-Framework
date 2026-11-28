@@ -23,6 +23,11 @@ REPLAYS = [
     ("shifts_2025.py", [CSV_2024, CSV_2025], "shifts-2025.csv"),
     ("shifts_2020_2023.py", [DATA], "shifts-2020-2023.csv"),
     ("cost_sensitivity.py", [CSV_2024, CSV_2025], "cost-sensitivity.csv"),
+    (
+        "walk_forward.py",
+        [DATA, ROOT / "docs" / "workstreams" / "continuous-backtest-2025.json"],
+        "walk-forward.json",
+    ),
 ]
 
 
