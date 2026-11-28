@@ -8,11 +8,9 @@ pinned in the store's lock file by its tick count and the SHA-256 of its
 normalised ticks.
 """
 
-import argparse
 import hashlib
 import io
 import shutil
-import sys
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -22,7 +20,6 @@ from pathlib import Path
 import polars as pl
 
 from trading_framework.domain.market import Bar
-from trading_framework.infrastructure.data.home import data_home
 
 __all__ = [
     "HEADER",
@@ -296,23 +293,3 @@ class JForexTicks:
             Bar(day, open_, close)
             for day, open_, close in daily.select("day", "open", "close").iter_rows()
         ]
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exports", type=Path, default=data_home() / "jforex")
-    parser.add_argument("--store", type=Path, default=data_home() / "XAUUSD")
-    args = parser.parse_args()
-    try:
-        report = import_exports(
-            sorted(args.exports.glob("*.csv")), args.store, lock_of(args.store)
-        )
-    except (OSError, ValueError, pl.exceptions.PolarsError) as error:
-        print(error, file=sys.stderr)
-        sys.exit(1)
-    for status, days in report.items():
-        print(f"{status}: {len(days)} days", *(f"  {day}" for day in days), sep="\n")
-
-
-if __name__ == "__main__":
-    main()

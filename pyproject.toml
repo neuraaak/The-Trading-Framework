@@ -4,16 +4,17 @@ build-backend = "hatchling.build"
 
 [project]
 name = "the-trading-framework"
-version = "0.8.0"
+version = "0.9.0"
 description = "Quantitative research framework, first implemented on XAU/USD."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
 authors = [{ name = "Neuraaak" }]
-dependencies = [
-    "polars>=2.2.0",
-]
+dependencies = ["polars>=2.2.0", "typer>=0.29.0"]
+
+[project.scripts]
+ttf = "trading_framework.cli:app"
 
 [project.urls]
 Homepage = "https://github.com/neuraaak/the-trading-framework"
@@ -75,9 +76,6 @@ docs = { cmd = "mkdocs serve", help = "Serve the documentation locally" }
 read-version = '''python -c "import tomllib, pathlib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])"'''
 # Download missing sources and check the fingerprint of files already present.
 data = { cmd = "python -m trading_framework.infrastructure.data.collect .tmp/dukascopy", help = "Collect the market data into .tmp/" }
-# Import the JForex tick exports of ~/.the-trading-framework/jforex/ (or
-# $TTF_DATA_HOME/jforex/) into its XAUUSD/ store, pinned in XAUUSD/ticks.lock.
-ticks = { cmd = "python -m trading_framework.infrastructure.data.jforex", help = "Import the JForex tick exports into the local data folder" }
 # Replay the archived experiments, rewriting their archives and manifests.
 experiments = { cmd = "python experiments/runner.py", help = "Replay the archived experiments and rewrite their manifests" }
 
@@ -134,6 +132,7 @@ root_packages = ["trading_framework"]
 name = "hexagonal layers"
 type = "layers"
 layers = [
+    "trading_framework.cli",
     "trading_framework.infrastructure",
     "trading_framework.application",
     "trading_framework.domain",

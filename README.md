@@ -32,8 +32,8 @@ The framework distributes no market data. Each user collects them under their
 own licence:
 
 ```sh
-uv run poe data   # daily sources of the archived experiments, into .tmp/
-uv run poe ticks  # XAU/USD ticks exported from JForex, into ~/.the-trading-framework/
+uv run poe data          # daily sources of the archived experiments, into .tmp/
+uv run ttf ticks import  # XAU/USD ticks exported from JForex, into ~/.the-trading-framework/
 ```
 
 See [Get the XAU/USD tick data from JForex](docs/guides/jforex-tick-data.md).
