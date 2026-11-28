@@ -75,3 +75,5 @@ What is fragile, by order of weight:
 5. **The gain is small.** With a mean exposure of 0.19 ounce, the strategy earns +1.78 % a year on average, against +7.10 % for the ounce held all year. Its lead is a lead at equal exposure, not over buy-and-hold.
 
 The pass therefore says that dip buying on gold showed no failure on 2020 to 2025 under the fixed protocol. It does not establish an edge.
+
+The [tick, minute and daily data](tick-data.md) workstream adds tick data exported by hand, from which the M1 and daily bars derive.
