@@ -37,7 +37,7 @@ jobs:
       - run: uv run --no-sync poe lint
 
   type-check:
-    name: Type check
+    name: Type check & contracts
     needs: [install-deps]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -51,6 +51,7 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen --no-build --group dev
       - run: uv run --no-sync poe typecheck
+      - run: uv run --no-sync poe imports
 
   security:
     name: Security scan

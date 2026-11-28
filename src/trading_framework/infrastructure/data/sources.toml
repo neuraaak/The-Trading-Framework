@@ -1,0 +1,59 @@
+# Daily XAU/USD candle sources at UTC mid price.
+# The SHA-256 fingerprint pins the data version used by the archived workstreams.
+# Closures are the UTC dates without a session, Saturdays excepted.
+
+[touhid-2024]
+format = "touhid"
+year = 2024
+file = "XAUUSD_2024_daily_ohlcv.csv"
+url = "https://raw.githubusercontent.com/Touhid-HZ/xauusd-tick-data-2024/main/data/daily/XAUUSD_2024_daily_ohlcv.csv"
+sha256 = "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37"
+closures = [2024-03-29]
+
+[touhid-2025]
+format = "touhid"
+year = 2025
+file = "XAUUSD_2025_daily_ohlcv.csv"
+url = "https://raw.githubusercontent.com/Touhid-HZ/xauusd-tick-data-2025/main/data/daily/XAUUSD_2025_daily_ohlcv.csv"
+sha256 = "906d84e65db6fc4ebe768a53acc83bca85f012a6ce8367776d4fe6c22a3a2407"
+closures = [2025-04-18]
+
+[ev-2019]
+format = "ev"
+year = 2019
+file = "ev-xauusd-2019.json.gz"
+url = "https://evtradelabs.com/api/simulator/data/XAUUSD/D1/2019.json.gz"
+sha256 = "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77"
+closures = [2019-04-19]
+
+[ev-2020]
+format = "ev"
+year = 2020
+file = "ev-xauusd-2020.json.gz"
+url = "https://evtradelabs.com/api/simulator/data/XAUUSD/D1/2020.json.gz"
+sha256 = "65041dfcf1256a63e9eac9881c0aeff091134f6b6f954b24ead925ecdf44c07d"
+closures = [2020-04-10, 2020-12-25]
+
+[ev-2021]
+format = "ev"
+year = 2021
+file = "ev-xauusd-2021.json.gz"
+url = "https://evtradelabs.com/api/simulator/data/XAUUSD/D1/2021.json.gz"
+sha256 = "bedff3db15818f4aa0aa926f56ef6349ddefeb77422a1d8beff1ea826d0fc511"
+closures = [2021-01-01, 2021-04-02, 2021-12-24]
+
+[ev-2022]
+format = "ev"
+year = 2022
+file = "ev-xauusd-2022.json.gz"
+url = "https://evtradelabs.com/api/simulator/data/XAUUSD/D1/2022.json.gz"
+sha256 = "4d50714a28d35029fe4c05c9fb2b3b0dc582c472b9ab6e5f2ca97069565de778"
+closures = [2022-04-15, 2022-12-25]
+
+[ev-2023]
+format = "ev"
+year = 2023
+file = "ev-xauusd-2023.json.gz"
+url = "https://evtradelabs.com/api/simulator/data/XAUUSD/D1/2023.json.gz"
+sha256 = "d0121bfb60cedcc400eaeaf3f3424f59e539e6b5d8c01b81d7bfe0a6ab4d6eed"
+closures = [2023-01-01, 2023-04-07, 2023-12-24, 2023-12-31]

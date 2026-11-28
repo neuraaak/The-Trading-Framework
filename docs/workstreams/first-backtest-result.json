@@ -1,0 +1,524 @@
+{
+  "sha256": "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37",
+  "start": "2024-01-08",
+  "end": "2024-03-08",
+  "sessions": 53,
+  "evaluation_start": "2024-02-20",
+  "evaluation_sessions": 16,
+  "capital_usd": "5000",
+  "spread_usd": "0.40",
+  "slippage_usd": "0.10",
+  "strategy": {
+    "final_cash": "5152.889",
+    "return_pct": "3.05778",
+    "max_drawdown_pct": "0.1072972296953217808984580939",
+    "round_trips": 1,
+    "costs_usd": "0.60",
+    "journal": [
+      {
+        "date": "2024-02-20",
+        "previous_close": "2016.24",
+        "moving_average_20": "2024.84595",
+        "target": 0,
+        "open": "2016.265",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "5000",
+        "close": "2024.29",
+        "position": 0,
+        "cash": "5000",
+        "value": "5000.00"
+      },
+      {
+        "date": "2024-02-21",
+        "previous_close": "2024.29",
+        "moving_average_20": "2024.96245",
+        "target": 0,
+        "open": "2024.33",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "5000",
+        "close": "2025.832",
+        "position": 0,
+        "cash": "5000",
+        "value": "5000.000"
+      },
+      {
+        "date": "2024-02-22",
+        "previous_close": "2025.832",
+        "moving_average_20": "2024.69505",
+        "target": 1,
+        "open": "2025.826",
+        "order": {
+          "action": "buy",
+          "price": "2026.126",
+          "unit_cost": "0.30"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2024.805",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "4998.679"
+      },
+      {
+        "date": "2024-02-23",
+        "previous_close": "2024.805",
+        "moving_average_20": "2024.1088",
+        "target": 1,
+        "open": "2024.85",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2035.575",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5009.449"
+      },
+      {
+        "date": "2024-02-25",
+        "previous_close": "2035.575",
+        "moving_average_20": "2023.8888",
+        "target": 1,
+        "open": "2034.615",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2034.095",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5007.969"
+      },
+      {
+        "date": "2024-02-26",
+        "previous_close": "2034.095",
+        "moving_average_20": "2022.84755",
+        "target": 1,
+        "open": "2034.13",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2031.389",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5005.263"
+      },
+      {
+        "date": "2024-02-27",
+        "previous_close": "2031.389",
+        "moving_average_20": "2022.42375",
+        "target": 1,
+        "open": "2031.358",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2030.2",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5004.074"
+      },
+      {
+        "date": "2024-02-28",
+        "previous_close": "2030.2",
+        "moving_average_20": "2021.96925",
+        "target": 1,
+        "open": "2030.225",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2034.697",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5008.571"
+      },
+      {
+        "date": "2024-02-29",
+        "previous_close": "2034.697",
+        "moving_average_20": "2022.44535",
+        "target": 1,
+        "open": "2034.75",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2044.375",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5018.249"
+      },
+      {
+        "date": "2024-03-01",
+        "previous_close": "2044.375",
+        "moving_average_20": "2022.89685",
+        "target": 1,
+        "open": "2044.365",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2082.77",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5056.644"
+      },
+      {
+        "date": "2024-03-03",
+        "previous_close": "2082.77",
+        "moving_average_20": "2025.20785",
+        "target": 1,
+        "open": "2082.21",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2083.644",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5057.518"
+      },
+      {
+        "date": "2024-03-04",
+        "previous_close": "2083.644",
+        "moving_average_20": "2027.6733",
+        "target": 1,
+        "open": "2083.635",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2114.63",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5088.504"
+      },
+      {
+        "date": "2024-03-05",
+        "previous_close": "2114.63",
+        "moving_average_20": "2032.16725",
+        "target": 1,
+        "open": "2114.61",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2128.13",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5102.004"
+      },
+      {
+        "date": "2024-03-06",
+        "previous_close": "2128.13",
+        "moving_average_20": "2037.299",
+        "target": 1,
+        "open": "2128.133",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2147.445",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5121.319"
+      },
+      {
+        "date": "2024-03-07",
+        "previous_close": "2147.445",
+        "moving_average_20": "2043.72025",
+        "target": 1,
+        "open": "2147.4",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "close": "2162.025",
+        "position": 1,
+        "cash": "2973.874",
+        "value": "5135.899"
+      },
+      {
+        "date": "2024-03-08",
+        "previous_close": "2162.025",
+        "moving_average_20": "2052.24185",
+        "target": 1,
+        "open": "2162.02",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2973.874",
+        "liquidation": {
+          "action": "sell",
+          "price": "2179.015",
+          "unit_cost": "0.30"
+        },
+        "close": "2179.315",
+        "position": 0,
+        "cash": "5152.889",
+        "value": "5152.889"
+      }
+    ]
+  },
+  "reference": {
+    "final_cash": "5162.450",
+    "return_pct": "3.249",
+    "max_drawdown_pct": "0.1070928330487486576037903889",
+    "round_trips": 1,
+    "costs_usd": "0.60",
+    "journal": [
+      {
+        "date": "2024-02-20",
+        "previous_close": "2016.24",
+        "moving_average_20": "2024.84595",
+        "target": 1,
+        "open": "2016.265",
+        "order": {
+          "action": "buy",
+          "price": "2016.565",
+          "unit_cost": "0.30"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2024.29",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5007.725"
+      },
+      {
+        "date": "2024-02-21",
+        "previous_close": "2024.29",
+        "moving_average_20": "2024.96245",
+        "target": 1,
+        "open": "2024.33",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2025.832",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5009.267"
+      },
+      {
+        "date": "2024-02-22",
+        "previous_close": "2025.832",
+        "moving_average_20": "2024.69505",
+        "target": 1,
+        "open": "2025.826",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2024.805",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5008.240"
+      },
+      {
+        "date": "2024-02-23",
+        "previous_close": "2024.805",
+        "moving_average_20": "2024.1088",
+        "target": 1,
+        "open": "2024.85",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2035.575",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5019.010"
+      },
+      {
+        "date": "2024-02-25",
+        "previous_close": "2035.575",
+        "moving_average_20": "2023.8888",
+        "target": 1,
+        "open": "2034.615",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2034.095",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5017.530"
+      },
+      {
+        "date": "2024-02-26",
+        "previous_close": "2034.095",
+        "moving_average_20": "2022.84755",
+        "target": 1,
+        "open": "2034.13",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2031.389",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5014.824"
+      },
+      {
+        "date": "2024-02-27",
+        "previous_close": "2031.389",
+        "moving_average_20": "2022.42375",
+        "target": 1,
+        "open": "2031.358",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2030.2",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5013.635"
+      },
+      {
+        "date": "2024-02-28",
+        "previous_close": "2030.2",
+        "moving_average_20": "2021.96925",
+        "target": 1,
+        "open": "2030.225",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2034.697",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5018.132"
+      },
+      {
+        "date": "2024-02-29",
+        "previous_close": "2034.697",
+        "moving_average_20": "2022.44535",
+        "target": 1,
+        "open": "2034.75",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2044.375",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5027.810"
+      },
+      {
+        "date": "2024-03-01",
+        "previous_close": "2044.375",
+        "moving_average_20": "2022.89685",
+        "target": 1,
+        "open": "2044.365",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2082.77",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5066.205"
+      },
+      {
+        "date": "2024-03-03",
+        "previous_close": "2082.77",
+        "moving_average_20": "2025.20785",
+        "target": 1,
+        "open": "2082.21",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2083.644",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5067.079"
+      },
+      {
+        "date": "2024-03-04",
+        "previous_close": "2083.644",
+        "moving_average_20": "2027.6733",
+        "target": 1,
+        "open": "2083.635",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2114.63",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5098.065"
+      },
+      {
+        "date": "2024-03-05",
+        "previous_close": "2114.63",
+        "moving_average_20": "2032.16725",
+        "target": 1,
+        "open": "2114.61",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2128.13",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5111.565"
+      },
+      {
+        "date": "2024-03-06",
+        "previous_close": "2128.13",
+        "moving_average_20": "2037.299",
+        "target": 1,
+        "open": "2128.133",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2147.445",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5130.880"
+      },
+      {
+        "date": "2024-03-07",
+        "previous_close": "2147.445",
+        "moving_average_20": "2043.72025",
+        "target": 1,
+        "open": "2147.4",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "close": "2162.025",
+        "position": 1,
+        "cash": "2983.435",
+        "value": "5145.460"
+      },
+      {
+        "date": "2024-03-08",
+        "previous_close": "2162.025",
+        "moving_average_20": "2052.24185",
+        "target": 1,
+        "open": "2162.02",
+        "order": {
+          "action": "hold"
+        },
+        "cash_after_open": "2983.435",
+        "liquidation": {
+          "action": "sell",
+          "price": "2179.015",
+          "unit_cost": "0.30"
+        },
+        "close": "2179.315",
+        "position": 0,
+        "cash": "5162.450",
+        "value": "5162.450"
+      }
+    ]
+  },
+  "gap_points": "-0.19122"
+}

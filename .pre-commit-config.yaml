@@ -53,6 +53,14 @@ repos:
         types: [python]
         pass_filenames: false
 
+      # Through the poe task, which carries the environment lint-imports needs.
+      - id: import-linter
+        name: Import Linter contracts
+        language: system
+        entry: uv run --no-sync poe imports
+        pass_filenames: false
+        always_run: true
+
       # Only triggered when pyproject.toml is staged.
       - id: sync-version
         name: Sync _version.py from pyproject.toml
