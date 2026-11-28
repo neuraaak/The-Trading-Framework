@@ -16,11 +16,14 @@ import platform
 import subprocess
 import sys
 import tomllib
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 # Local
 from trading_framework import __version__
+from trading_framework.infrastructure.data.home import data_home
+from trading_framework.infrastructure.data.jforex import load_lock, lock_of
 from trading_framework.infrastructure.data.sources import SOURCES
 
 # ///////////////////////////////////////////////////////////////
@@ -30,6 +33,7 @@ from trading_framework.infrastructure.data.sources import SOURCES
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = ROOT / ".tmp" / "dukascopy"
+TICKS = data_home() / "XAUUSD"
 ARCHIVES = ROOT / "docs" / "workstreams"
 EXPERIMENTS: dict[str, dict[str, Any]] = tomllib.loads(
     (HERE / "experiments.toml").read_text(encoding="utf-8")
@@ -45,11 +49,26 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def pinned_ticks(lock: Path, start: date, end: date) -> dict[str, Any]:
+    """The tick days an experiment reads, pinned by their lines in the store lock."""
+    lines = [
+        f"{day} {count} {fingerprint}\n"
+        for day, (count, fingerprint) in sorted(load_lock(lock).items())
+        if start <= day <= end
+    ]
+    return {
+        "from": start.isoformat(),
+        "to": end.isoformat(),
+        "days": len(lines),
+        "lock_sha256": hashlib.sha256("".join(lines).encode()).hexdigest(),
+    }
+
+
 def replay(name: str) -> str:
     """Output of the experiment's script, with LF line endings."""
     experiment = EXPERIMENTS[name]
     arguments = [
-        argument.format(data=DATA, archives=ARCHIVES)
+        argument.format(data=DATA, archives=ARCHIVES, ticks=TICKS)
         for argument in experiment["arguments"]
     ]
     return subprocess.run(
@@ -80,6 +99,11 @@ def manifest(name: str) -> dict[str, Any]:
             SOURCES[source]["file"]: SOURCES[source]["sha256"]
             for source in experiment["sources"]
         },
+        **(
+            {"ticks": pinned_ticks(lock_of(TICKS), *experiment["ticks"])}
+            if "ticks" in experiment
+            else {}
+        ),
         "seed": None,
         "archive": {
             "path": f"docs/workstreams/{experiment['archive']}",

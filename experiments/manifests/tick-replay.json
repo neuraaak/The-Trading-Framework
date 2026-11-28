@@ -1,0 +1,37 @@
+{
+  "experiment": "tick-replay",
+  "workstream": "docs/workstreams/tick-replay.md",
+  "script": {
+    "path": "experiments/tick_replay.py",
+    "sha256": "0781dcd0514321325575eb1995793c332d027e9462849bdab37ad72c4fb07ab0"
+  },
+  "arguments": [
+    "{data}",
+    "{ticks}"
+  ],
+  "data": {
+    "ev-xauusd-2019.json.gz": "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77",
+    "ev-xauusd-2020.json.gz": "65041dfcf1256a63e9eac9881c0aeff091134f6b6f954b24ead925ecdf44c07d",
+    "ev-xauusd-2021.json.gz": "bedff3db15818f4aa0aa926f56ef6349ddefeb77422a1d8beff1ea826d0fc511",
+    "ev-xauusd-2022.json.gz": "4d50714a28d35029fe4c05c9fb2b3b0dc582c472b9ab6e5f2ca97069565de778",
+    "ev-xauusd-2023.json.gz": "d0121bfb60cedcc400eaeaf3f3424f59e539e6b5d8c01b81d7bfe0a6ab4d6eed",
+    "XAUUSD_2024_daily_ohlcv.csv": "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37",
+    "XAUUSD_2025_daily_ohlcv.csv": "906d84e65db6fc4ebe768a53acc83bca85f012a6ce8367776d4fe6c22a3a2407"
+  },
+  "ticks": {
+    "from": "2020-01-01",
+    "to": "2025-12-31",
+    "days": 2192,
+    "lock_sha256": "288b7707af932099ecccfae6df024cef3ff081f91f7248744d3b8da8173f10e9"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/tick-replay.json",
+    "sha256": "c4aaf68ccdf3dda7b0c9ddb44b9f76ae142704e1ea4e2e5367a824c91b280ba7"
+  },
+  "recorded_with": {
+    "framework_version": "0.10.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "eec6e97d45dc662c98760efd5bc904138be7ca97d495be2f3ea6411fba9313f5"
+  }
+}
