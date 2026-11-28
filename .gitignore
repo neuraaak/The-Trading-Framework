@@ -18,3 +18,7 @@ htmlcov/
 
 # Built documentation site
 site/
+
+# Local agent instructions and reference cards
+/AGENTS.md
+/.agents/
