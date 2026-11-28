@@ -10,10 +10,11 @@ from typing import Any
 from trading_framework.application.backtest import CAPITAL, Context, replay
 from trading_framework.application.ports import BarSource, Broker
 from trading_framework.domain.market import Bar
+from trading_framework.domain.metrics import risk_adjusted, trade_statistics
 from trading_framework.domain.risk import RiskManager
-from trading_framework.domain.strategies import Strategy
+from trading_framework.domain.strategies import BuyAndHold, Strategy
 
-__all__ = ["Fold", "Selector", "walk_forward", "yearly_folds"]
+__all__ = ["Fold", "Selector", "grid_selector", "walk_forward", "yearly_folds"]
 
 # Receives the training sessions only and returns the strategy to test.
 type Selector = Callable[[Sequence[Bar]], Strategy]
@@ -36,6 +37,33 @@ def yearly_folds(
         Fold(date(year - train_years, 1, 1), date(year, 1, 1), date(year, 12, 31))
         for year in range(first_test_year, last_test_year + 1)
     ]
+
+
+def grid_selector(
+    candidates: Sequence[Strategy],
+    broker: Broker,
+    warmup: int,
+    min_trades: int = 3,
+    capital: Decimal = CAPITAL,
+) -> Selector:
+    """Pick the candidate with the best training Sharpe, from session `warmup` on.
+
+    Candidates with fewer than `min_trades` trades or no Sharpe are left out; a
+    tie keeps the first. Without any eligible candidate, the fold stays flat.
+    """
+
+    def select(training: Sequence[Bar]) -> Strategy:
+        best, best_sharpe = BuyAndHold(0), None
+        for candidate in candidates:
+            journal = replay(training, warmup, candidate, broker, capital)["journal"]
+            if trade_statistics(journal, capital)["trades"] < min_trades:
+                continue
+            sharpe = risk_adjusted(journal, capital, len(journal))["sharpe"]
+            if sharpe is not None and (best_sharpe is None or sharpe > best_sharpe):
+                best, best_sharpe = candidate, sharpe
+        return best
+
+    return select
 
 
 def walk_forward(

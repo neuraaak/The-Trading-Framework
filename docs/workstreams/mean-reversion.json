@@ -1,0 +1,732 @@
+{
+  "grid": [
+    {
+      "window": 10,
+      "entry": "1.0"
+    },
+    {
+      "window": 10,
+      "entry": "1.5"
+    },
+    {
+      "window": 10,
+      "entry": "2.0"
+    },
+    {
+      "window": 20,
+      "entry": "1.0"
+    },
+    {
+      "window": 20,
+      "entry": "1.5"
+    },
+    {
+      "window": 20,
+      "entry": "2.0"
+    },
+    {
+      "window": 50,
+      "entry": "1.0"
+    },
+    {
+      "window": 50,
+      "entry": "1.5"
+    },
+    {
+      "window": 50,
+      "entry": "2.0"
+    }
+  ],
+  "warmup_sessions": 50,
+  "scenarios": {
+    "main": {
+      "costs": {
+        "spread": "0.40",
+        "slippage": "0.10",
+        "commission": "0",
+        "annual_financing": "0.05"
+      },
+      "folds": [
+        {
+          "year": 2020,
+          "selected": {
+            "window": 10,
+            "entry": "2.0"
+          },
+          "training_gap_points": "0.59009450339851511032102892",
+          "strategy": {
+            "return_pct": "1.41223600000000000000000004",
+            "max_drawdown_pct": "1.951289251232116761878641264",
+            "round_trips": 6,
+            "costs_usd": "3.60",
+            "days_in_position": 36,
+            "mean_exposure": "0.1153846153846153846153846154",
+            "financing_usd": "10.10320000000000000000000000",
+            "sharpe": "0.4724068317356334310171803916",
+            "sortino": "0.7477974754728478100568356893",
+            "trades": 6,
+            "win_rate_pct": "50",
+            "profit_factor": "3.067617623332216960403644823",
+            "expectancy_usd": "11.76863333333333333333333367"
+          },
+          "one_ounce": {
+            "return_pct": "5.80107235616438356164383588",
+            "max_drawdown_pct": "5.833467336960480672660237969",
+            "round_trips": 1,
+            "costs_usd": "0.60",
+            "days_in_position": 312,
+            "mean_exposure": "1",
+            "financing_usd": "88.58638219178082191780821913",
+            "sharpe": "0.8479747138167021130818200819",
+            "sortino": "1.149936245832009550051932065",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "290.053617808219178082191794"
+          },
+          "equal_exposure": {
+            "return_pct": "0.66935450263435194942044274",
+            "max_drawdown_pct": "0.7318702394018471657466057936",
+            "round_trips": 1,
+            "costs_usd": "0.06923076923076923076923076924",
+            "days_in_position": 312,
+            "mean_exposure": "0.1153846153846153846153846186",
+            "financing_usd": "10.22150563751317175974710222",
+            "sharpe": "0.8062011090125790088529106421",
+            "sortino": "1.085375950287513315018032865",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "33.467725131717597471022137"
+          },
+          "gap_equal_points": "0.74288149736564805057955730"
+        },
+        {
+          "year": 2021,
+          "selected": {
+            "window": 50,
+            "entry": "2.0"
+          },
+          "training_gap_points": "4.11217797919063055526508426",
+          "strategy": {
+            "return_pct": "0.48054832876712328767123294",
+            "max_drawdown_pct": "3.330764869966094758437624805",
+            "round_trips": 2,
+            "costs_usd": "1.20",
+            "days_in_position": 66,
+            "mean_exposure": "0.2129032258064516129032258065",
+            "financing_usd": "18.77258356164383561643835618",
+            "sharpe": "0.2118677364702165861420401501",
+            "sortino": "0.2955148836161447338412237078",
+            "trades": 2,
+            "win_rate_pct": "50",
+            "profit_factor": "1.418521788664775899358522887",
+            "expectancy_usd": "12.0137082191780821917808235"
+          },
+          "one_ounce": {
+            "return_pct": "-3.30940712328767123287671248",
+            "max_drawdown_pct": "5.693698245550998097522760044",
+            "round_trips": 1,
+            "costs_usd": "0.60",
+            "days_in_position": 310,
+            "mean_exposure": "1",
+            "financing_usd": "89.19035616438356164383561645",
+            "sharpe": "-0.6510388461198962604698720599",
+            "sortino": "-0.8367190536931772904505975887",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-165.470356164383561643835624"
+          },
+          "equal_exposure": {
+            "return_pct": "-0.70458345205479452054794538",
+            "max_drawdown_pct": "1.220597717187008647790105205",
+            "round_trips": 1,
+            "costs_usd": "0.1277419354838709677419354839",
+            "days_in_position": 310,
+            "mean_exposure": "0.2129032258064516129032258094",
+            "financing_usd": "18.98891453822359699513919571",
+            "sharpe": "-0.6764952917247806902627288016",
+            "sortino": "-0.8669708319696545279944397236",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-35.229172602739726027397269"
+          },
+          "gap_equal_points": "1.18513178082191780821917832"
+        },
+        {
+          "year": 2022,
+          "selected": {
+            "window": 50,
+            "entry": "1.5"
+          },
+          "training_gap_points": "3.51485004699683877766069552",
+          "strategy": {
+            "return_pct": "0.11738708219178082191780816",
+            "max_drawdown_pct": "3.157272665662065196498919477",
+            "round_trips": 4,
+            "costs_usd": "2.40",
+            "days_in_position": 113,
+            "mean_exposure": "0.3645161290322580645161290323",
+            "financing_usd": "32.03064589041095890410958902",
+            "sharpe": "0.05185061588373189271189544899",
+            "sortino": "0.07416925546890479859215329839",
+            "trades": 4,
+            "win_rate_pct": "50",
+            "profit_factor": "1.102298153585046413903058847",
+            "expectancy_usd": "1.467338527397260273972602"
+          },
+          "one_ounce": {
+            "return_pct": "-1.90566606849315068493150696",
+            "max_drawdown_pct": "9.103148851686202282923209118",
+            "round_trips": 1,
+            "costs_usd": "0.60",
+            "days_in_position": 310,
+            "mean_exposure": "1",
+            "financing_usd": "89.40830342465753424657534250",
+            "sharpe": "-0.3222708955977721335416350011",
+            "sortino": "-0.4503906300895603081454087201",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-95.283303424657534246575348"
+          },
+          "equal_exposure": {
+            "return_pct": "-0.69464601851524524966858164",
+            "max_drawdown_pct": "3.400433843589433842789910063",
+            "round_trips": 1,
+            "costs_usd": "0.2187096774193548387096774194",
+            "days_in_position": 310,
+            "mean_exposure": "0.3645161290322580645161290268",
+            "financing_usd": "32.59076866769774635439681830",
+            "sharpe": "-0.3404657012934360057202433344",
+            "sortino": "-0.4740459935295555576933553100",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-34.732300925762262483429082"
+          },
+          "gap_equal_points": "0.81203310070702607158638980"
+        },
+        {
+          "year": 2023,
+          "selected": {
+            "window": 50,
+            "entry": "2.0"
+          },
+          "training_gap_points": "2.05075431491043203371970486",
+          "strategy": {
+            "return_pct": "1.00295184931506849315068496",
+            "max_drawdown_pct": "1.769781908736177359464447893",
+            "round_trips": 2,
+            "costs_usd": "1.20",
+            "days_in_position": 55,
+            "mean_exposure": "0.1779935275080906148867313916",
+            "financing_usd": "17.07740753424657534246575343",
+            "sharpe": "0.4990737513469394211935473845",
+            "sortino": "0.8565444927798427239807321741",
+            "trades": 2,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "25.073796232876712328767124"
+          },
+          "one_ounce": {
+            "return_pct": "2.76752728767123287671232864",
+            "max_drawdown_pct": "5.235898661247238487625435335",
+            "round_trips": 1,
+            "costs_usd": "0.60",
+            "days_in_position": 309,
+            "mean_exposure": "1",
+            "financing_usd": "96.12363561643835616438356167",
+            "sharpe": "0.5427577955791115365564932914",
+            "sortino": "0.8127380946786206384050950372",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "138.376364383561643835616432"
+          },
+          "equal_exposure": {
+            "return_pct": "0.49260194440750099747306826",
+            "max_drawdown_pct": "0.9611419810813010362049160892",
+            "round_trips": 1,
+            "costs_usd": "0.1067961165048543689320388350",
+            "days_in_position": 309,
+            "mean_exposure": "0.1779935275080906148867313904",
+            "financing_usd": "17.10938498027219931728509999",
+            "sharpe": "0.5196874741131250438646307016",
+            "sortino": "0.7748603293873418014026979649",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "24.630097220375049873653413"
+          },
+          "gap_equal_points": "0.51034990490756749567761670"
+        },
+        {
+          "year": 2024,
+          "selected": {
+            "window": 20,
+            "entry": "1.0"
+          },
+          "training_gap_points": "1.31873252768815782514412640",
+          "strategy": {
+            "return_pct": "6.06107139726027397260273976",
+            "max_drawdown_pct": "2.766030369906767336462723529",
+            "round_trips": 11,
+            "costs_usd": "6.60",
+            "days_in_position": 73,
+            "mean_exposure": "0.2332268370607028753993610224",
+            "financing_usd": "26.48143013698630136986301368",
+            "sharpe": "1.897297882458573303074039536",
+            "sortino": "3.160578498409287112872118223",
+            "trades": 11,
+            "win_rate_pct": "81.81818181818181818181818182",
+            "profit_factor": "142.4628286260075502564987928",
+            "expectancy_usd": "27.55032453300124533001245345"
+          },
+          "one_ounce": {
+            "return_pct": "8.81694623835616438356164388",
+            "max_drawdown_pct": "4.061447257039866799813005189",
+            "round_trips": 1,
+            "costs_usd": "0.60",
+            "days_in_position": 313,
+            "mean_exposure": "1",
+            "financing_usd": "119.4976880821917808219178081",
+            "sharpe": "1.240247176912865342724120906",
+            "sortino": "1.727538193141912646325339454",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "440.847311917808219178082194"
+          },
+          "equal_exposure": {
+            "return_pct": "2.05634848370607028753993626",
+            "max_drawdown_pct": "1.035342410239896076404906277",
+            "round_trips": 1,
+            "costs_usd": "0.1399361022364217252396166134",
+            "days_in_position": 313,
+            "mean_exposure": "0.2332268370607028753993610203",
+            "financing_usd": "27.87006782747603833865814700",
+            "sharpe": "1.193623979411077188601893817",
+            "sortino": "1.652006944466909480373380392",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "102.817424185303514376996813"
+          },
+          "gap_equal_points": "4.00472291355420368506280350"
+        },
+        {
+          "year": 2025,
+          "selected": {
+            "window": 50,
+            "entry": "1.0"
+          },
+          "training_gap_points": "4.94986517300901088598364492",
+          "strategy": {
+            "return_pct": "1.62951233150684931506849314",
+            "max_drawdown_pct": "0.8449020917211154864534613392",
+            "round_trips": 2,
+            "costs_usd": "1.20",
+            "days_in_position": 6,
+            "mean_exposure": "0.01923076923076923076923076923",
+            "financing_usd": "3.001383424657534246575342466",
+            "sharpe": "0.8817851767858993176536444246",
+            "sortino": "1.929393379886473786055993793",
+            "trades": 2,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "40.7378082876712328767123285"
+          },
+          "one_ounce": {
+            "return_pct": "30.42171387397260273972602724",
+            "max_drawdown_pct": "6.682675215466281953568526428",
+            "round_trips": 1,
+            "costs_usd": "0.60",
+            "days_in_position": 312,
+            "mean_exposure": "1",
+            "financing_usd": "171.6603063013698630136986302",
+            "sharpe": "2.354762797109603503288030540",
+            "sortino": "3.515400049000985976631079270",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "1521.085693698630136986301362"
+          },
+          "equal_exposure": {
+            "return_pct": "0.58503295911485774499473124",
+            "max_drawdown_pct": "0.1688741272223963112216521188",
+            "round_trips": 1,
+            "costs_usd": "0.01153846153846153846153846154",
+            "days_in_position": 312,
+            "mean_exposure": "0.01923076923076923076923076904",
+            "financing_usd": "3.301159736564805057955742886",
+            "sharpe": "2.192975263880214275379318214",
+            "sortino": "3.186883900434638340475277345",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "29.251647955742887249736562"
+          },
+          "gap_equal_points": "1.04447937239199157007376190"
+        }
+      ],
+      "criteria": {
+        "S1_mean_return_pct": "1.78395116484018264840182650",
+        "S2_folds_ahead": 6,
+        "S3_mean_gap_points": "1.383266428291392446866551253",
+        "S4_drawdown_within_one_ounce": true,
+        "S5_worst_return_pct": "0.11738708219178082191780816",
+        "S7_round_trips": 27,
+        "S8_mean_training_gap_points": "2.75607909086559753134904748",
+        "S8_test_over_training": "0.5018964923306871001703954576"
+      }
+    },
+    "stress": {
+      "costs": {
+        "spread": "0.60",
+        "slippage": "0.10",
+        "commission": "0",
+        "annual_financing": "0.075"
+      },
+      "folds": [
+        {
+          "year": 2020,
+          "selected": {
+            "window": 10,
+            "entry": "2.0"
+          },
+          "training_gap_points": "0.59009450339851511032102892",
+          "strategy": {
+            "return_pct": "1.28720400000000000000000002",
+            "max_drawdown_pct": "1.965856769455075588370608820",
+            "round_trips": 6,
+            "costs_usd": "4.80",
+            "days_in_position": 36,
+            "mean_exposure": "0.1153846153846153846153846154",
+            "financing_usd": "15.15480000000000000000000000",
+            "sharpe": "0.4320519106837684367622894433",
+            "sortino": "0.6804624057600404154168616579",
+            "trades": 6,
+            "win_rate_pct": "50",
+            "profit_factor": "2.701663629558379968220037988",
+            "expectancy_usd": "10.72670000000000000000000017"
+          },
+          "one_ounce": {
+            "return_pct": "4.91120853424657534246575342",
+            "max_drawdown_pct": "6.137997097118807575402383304",
+            "round_trips": 1,
+            "costs_usd": "0.80",
+            "days_in_position": 312,
+            "mean_exposure": "1",
+            "financing_usd": "132.8795732876712328767123286",
+            "sharpe": "0.7237053279909175126152240432",
+            "sortino": "0.9772610412342577340384774433",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "245.560426712328767123287671"
+          },
+          "equal_exposure": {
+            "return_pct": "0.56667790779768177028450998",
+            "max_drawdown_pct": "0.7669663730621193261789030496",
+            "round_trips": 1,
+            "costs_usd": "0.09230769230769230769230769232",
+            "days_in_position": 312,
+            "mean_exposure": "0.1153846153846153846153846186",
+            "financing_usd": "15.33225845626975763962065328",
+            "sharpe": "0.6832573620164410282479744723",
+            "sortino": "0.9162471268409635330114797359",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "28.333895389884088514225499"
+          },
+          "gap_equal_points": "0.72052609220231822971549004"
+        },
+        {
+          "year": 2021,
+          "selected": {
+            "window": 50,
+            "entry": "2.0"
+          },
+          "training_gap_points": "4.11217797919063055526508426",
+          "strategy": {
+            "return_pct": "0.28482249315068493150684928",
+            "max_drawdown_pct": "3.445276844924185873694121844",
+            "round_trips": 2,
+            "costs_usd": "1.60",
+            "days_in_position": 66,
+            "mean_exposure": "0.2129032258064516129032258065",
+            "financing_usd": "28.15887534246575342465753426",
+            "sharpe": "0.1305796307454114267193482563",
+            "sortino": "0.1808021160480630995418789453",
+            "trades": 2,
+            "win_rate_pct": "50",
+            "profit_factor": "1.218504972388922742974014469",
+            "expectancy_usd": "7.120562328767123287671232"
+          },
+          "one_ounce": {
+            "return_pct": "-4.20531068493150684931506838",
+            "max_drawdown_pct": "6.346213148839985884981008688",
+            "round_trips": 1,
+            "costs_usd": "0.80",
+            "days_in_position": 310,
+            "mean_exposure": "1",
+            "financing_usd": "133.7855342465753424657534244",
+            "sharpe": "-0.8346385690183444203483887630",
+            "sortino": "-1.065699731623921329242534970",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-210.265534246575342465753419"
+          },
+          "equal_exposure": {
+            "return_pct": "-0.89532421034025629695094982",
+            "max_drawdown_pct": "1.360376427548501632460295707",
+            "round_trips": 1,
+            "costs_usd": "0.1703225806451612903225806452",
+            "days_in_position": 310,
+            "mean_exposure": "0.2129032258064516129032258094",
+            "financing_usd": "28.48337180733539549270879364",
+            "sharpe": "-0.8612397091106554890903701400",
+            "sortino": "-1.096402858688798803084195960",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-44.766210517012814847547491"
+          },
+          "gap_equal_points": "1.18014670349094122845779910"
+        },
+        {
+          "year": 2022,
+          "selected": {
+            "window": 50,
+            "entry": "1.5"
+          },
+          "training_gap_points": "3.51485004699683877766069552",
+          "strategy": {
+            "return_pct": "-0.21891937671232876712328772",
+            "max_drawdown_pct": "3.328432703343091955537147048",
+            "round_trips": 4,
+            "costs_usd": "3.20",
+            "days_in_position": 113,
+            "mean_exposure": "0.3645161290322580645161290323",
+            "financing_usd": "48.04596883561643835616438362",
+            "sharpe": "-0.04923215513665877535795233312",
+            "sortino": "-0.06995543987746184213442217298",
+            "trades": 4,
+            "win_rate_pct": "50",
+            "profit_factor": "0.8391775997265203531435756032",
+            "expectancy_usd": "-2.7364922089041095890410965"
+          },
+          "one_ounce": {
+            "return_pct": "-2.80374910273972602739726028",
+            "max_drawdown_pct": "9.687128111221055543251897392",
+            "round_trips": 1,
+            "costs_usd": "0.80",
+            "days_in_position": 310,
+            "mean_exposure": "1",
+            "financing_usd": "134.1124551369863013698630138",
+            "sharpe": "-0.4868954185345488227472931085",
+            "sortino": "-0.6759843794256709026230352675",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-140.187455136986301369863014"
+          },
+          "equal_exposure": {
+            "return_pct": "-1.02201176970835174547061434",
+            "max_drawdown_pct": "3.614874709222919191979106926",
+            "round_trips": 1,
+            "costs_usd": "0.2916129032258064516129032258",
+            "days_in_position": 310,
+            "mean_exposure": "0.3645161290322580645161290268",
+            "financing_usd": "48.88615300154661953159522766",
+            "sharpe": "-0.5056066308646054435907326009",
+            "sortino": "-0.6992114766596694418968543972",
+            "trades": 1,
+            "win_rate_pct": "0",
+            "profit_factor": "0",
+            "expectancy_usd": "-51.100588485417587273530717"
+          },
+          "gap_equal_points": "0.80309239299602297834732662"
+        },
+        {
+          "year": 2023,
+          "selected": {
+            "window": 50,
+            "entry": "2.0"
+          },
+          "training_gap_points": "2.05075431491043203371970486",
+          "strategy": {
+            "return_pct": "0.82417777397260273972602742",
+            "max_drawdown_pct": "1.902222572746985974519750344",
+            "round_trips": 2,
+            "costs_usd": "1.60",
+            "days_in_position": 55,
+            "mean_exposure": "0.1779935275080906148867313916",
+            "financing_usd": "25.61611130136986301369863014",
+            "sharpe": "0.4122643534934359803736289622",
+            "sortino": "0.6994707485610490397374397373",
+            "trades": 2,
+            "win_rate_pct": "50",
+            "profit_factor": "15.99843322217146432651301141",
+            "expectancy_usd": "20.6044443493150684931506855"
+          },
+          "one_ounce": {
+            "return_pct": "1.80229093150684931506849334",
+            "max_drawdown_pct": "5.649789979981978939543590410",
+            "round_trips": 1,
+            "costs_usd": "0.80",
+            "days_in_position": 309,
+            "mean_exposure": "1",
+            "financing_usd": "144.1854534246575342465753423",
+            "sharpe": "0.3627859175377818831300646557",
+            "sortino": "0.5389338376581682889829232492",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "90.114546575342465753424667"
+          },
+          "equal_exposure": {
+            "return_pct": "0.32079612049474664184067026",
+            "max_drawdown_pct": "1.034483692275291410169449805",
+            "round_trips": 1,
+            "costs_usd": "0.1423948220064724919093851133",
+            "days_in_position": 309,
+            "mean_exposure": "0.1779935275080906148867313904",
+            "financing_usd": "25.66407747040829897592764996",
+            "sharpe": "0.3401238067451450426616913524",
+            "sortino": "0.5031631976443289710616309519",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "16.039806024737332092033513"
+          },
+          "gap_equal_points": "0.50338165347785609788535716"
+        },
+        {
+          "year": 2024,
+          "selected": {
+            "window": 20,
+            "entry": "1.0"
+          },
+          "training_gap_points": "1.31873252768815782514412640",
+          "strategy": {
+            "return_pct": "5.75225709589041095890410962",
+            "max_drawdown_pct": "2.801891771876022739653293849",
+            "round_trips": 11,
+            "costs_usd": "8.80",
+            "days_in_position": 73,
+            "mean_exposure": "0.2332268370607028753993610224",
+            "financing_usd": "39.72214520547945205479452056",
+            "sharpe": "1.804618685230293533388929341",
+            "sortino": "2.976563556166938207490899229",
+            "trades": 11,
+            "win_rate_pct": "81.81818181818181818181818182",
+            "profit_factor": "41.84582413848253149059487000",
+            "expectancy_usd": "26.14662316313823163138231645"
+          },
+          "one_ounce": {
+            "return_pct": "7.6179693575342465753424659",
+            "max_drawdown_pct": "4.152696899379679061309614579",
+            "round_trips": 1,
+            "costs_usd": "0.80",
+            "days_in_position": 313,
+            "mean_exposure": "1",
+            "financing_usd": "179.2465321232876712328767121",
+            "sharpe": "1.076221390036294928419958753",
+            "sortino": "1.489338919230481285495187599",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "380.898467876712328767123295"
+          },
+          "equal_exposure": {
+            "return_pct": "1.77671489808306709265175704",
+            "max_drawdown_pct": "1.051747547017823073788334033",
+            "round_trips": 1,
+            "costs_usd": "0.1865814696485623003194888179",
+            "days_in_position": 313,
+            "mean_exposure": "0.2332268370607028753993610203",
+            "financing_usd": "41.80510174121405750798722051",
+            "sharpe": "1.032513705008408167953908591",
+            "sortino": "1.420372050931627920148178012",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "88.835744904153354632587852"
+          },
+          "gap_equal_points": "3.97554219780734386625235258"
+        },
+        {
+          "year": 2025,
+          "selected": {
+            "window": 50,
+            "entry": "1.0"
+          },
+          "training_gap_points": "4.94986517300901088598364492",
+          "strategy": {
+            "return_pct": "1.59149849726027397260273972",
+            "max_drawdown_pct": "0.8495118585979782479671867011",
+            "round_trips": 2,
+            "costs_usd": "1.60",
+            "days_in_position": 6,
+            "mean_exposure": "0.01923076923076923076923076923",
+            "financing_usd": "4.502075136986301369863013699",
+            "sharpe": "0.8648313735378118725400934687",
+            "sortino": "1.874011447898716139680636164",
+            "trades": 2,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "39.787462431506849315068493"
+          },
+          "one_ounce": {
+            "return_pct": "28.70111081095890410958904112",
+            "max_drawdown_pct": "6.829587704358337296272930945",
+            "round_trips": 1,
+            "costs_usd": "0.80",
+            "days_in_position": 312,
+            "mean_exposure": "1",
+            "financing_usd": "257.4904594520547945205479457",
+            "sharpe": "2.223387056122250454867992999",
+            "sortino": "3.301751143996649607119181030",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "1435.055540547945205479452056"
+          },
+          "equal_exposure": {
+            "return_pct": "0.55194443867228661749209702",
+            "max_drawdown_pct": "0.1709469737508299885217593957",
+            "round_trips": 1,
+            "costs_usd": "0.01538461538461538461538461538",
+            "days_in_position": 312,
+            "mean_exposure": "0.01923076923076923076923076904",
+            "financing_usd": "4.951739604847207586933614336",
+            "sharpe": "2.068702948570970647247164587",
+            "sortino": "2.993349123271708579064452415",
+            "trades": 1,
+            "win_rate_pct": "100",
+            "profit_factor": null,
+            "expectancy_usd": "27.597221933614330874604851"
+          },
+          "gap_equal_points": "1.03955405858798735511064270"
+        }
+      ],
+      "criteria": {
+        "S1_mean_return_pct": "1.586840080593607305936073057",
+        "S2_folds_ahead": 6,
+        "S3_mean_gap_points": "1.37037384976041162596149470",
+        "S4_drawdown_within_one_ounce": true,
+        "S5_worst_return_pct": "-0.21891937671232876712328772",
+        "S7_round_trips": 27,
+        "S8_mean_training_gap_points": "2.75607909086559753134904748",
+        "S8_test_over_training": "0.4972186227536817216537622922"
+      }
+    }
+  },
+  "verdict": "pass"
+}

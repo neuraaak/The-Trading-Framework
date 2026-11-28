@@ -16,7 +16,7 @@ The scripts live in `experiments/`, next to `experiments.toml`, which declares e
 | `sources`    | Sources of `sources.toml` the script reads                                                 |
 | `workstream` | Page that reports the experiment                                                           |
 
-The seven experiments are declared in file order. An experiment may read the archive of an earlier one: the walk-forward checks its 2025 fold against the 2025 validation.
+The experiments are declared in file order. An experiment may read the archive of an earlier one: the walk-forward checks its 2025 fold against the 2025 validation.
 
 ## Manifest
 
@@ -50,3 +50,5 @@ uv run pytest -m integration
 ```
 
 The data stay out of the repository: their redistribution terms are still unchecked. [Data](foundations.md#data)
+
+The [mean reversion](mean-reversion.md) workstream applies this tracking to its walk-forward campaign.

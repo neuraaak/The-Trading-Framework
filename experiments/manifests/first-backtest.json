@@ -17,8 +17,8 @@
     "sha256": "d772dbffd50ca5e6bd7f3e9a9a4ddf9d960300c1d84de06be94c06bd1b2078e0"
   },
   "recorded_with": {
-    "framework_version": "0.4.0",
+    "framework_version": "0.5.0",
     "python": "3.14.1",
-    "uv_lock_sha256": "7a99b36ceabeb70f3984a73c1b5ee2c3765eaa37ea2354d5724ba22d1f41be19"
+    "uv_lock_sha256": "63d40d49123491ec4e8b9303bf0bb4ffdee1a61427ededbe272aacb31601a455"
   }
 }

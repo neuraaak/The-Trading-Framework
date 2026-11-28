@@ -7,7 +7,12 @@ import pytest
 from fakes import FlatBroker, InMemoryBarSource, daily_bars
 
 from trading_framework.application.backtest import run_backtest
-from trading_framework.application.walk_forward import Fold, walk_forward, yearly_folds
+from trading_framework.application.walk_forward import (
+    Fold,
+    grid_selector,
+    walk_forward,
+    yearly_folds,
+)
 from trading_framework.domain.strategies import BuyAndHold, MovingAverage
 
 MA3 = MovingAverage(3)
@@ -94,3 +99,32 @@ def test_yearly_folds_roll_one_year_forward():
         Fold(date(2018, 1, 1), date(2020, 1, 1), date(2020, 12, 31)),
         Fold(date(2019, 1, 1), date(2021, 1, 1), date(2021, 12, 31)),
     ]
+
+
+# Bought at an open of 100 and sold at the next open of 110, or the reverse.
+ZIGZAG = daily_bars([100, 110] * 10)
+
+
+def even(history):
+    return int(len(history) % 2 == 0)
+
+
+def odd(history):
+    return int(len(history) % 2 == 1)
+
+
+def test_grid_selector_keeps_the_best_training_sharpe():
+    select = grid_selector([odd, even], FlatBroker(), warmup=2)
+    assert select(ZIGZAG) is even
+
+
+def test_grid_selector_keeps_the_first_on_a_tie():
+    def even_again(history):
+        return even(history)
+
+    assert grid_selector([even, even_again], FlatBroker(), 2)(ZIGZAG) is even
+
+
+def test_grid_selector_stays_flat_without_enough_trades():
+    select = grid_selector([BuyAndHold(1)], FlatBroker(), warmup=2)
+    assert select(ZIGZAG) == BuyAndHold(0)

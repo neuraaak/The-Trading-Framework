@@ -1,0 +1,30 @@
+{
+  "experiment": "mean-reversion",
+  "workstream": "docs/workstreams/mean-reversion.md",
+  "script": {
+    "path": "experiments/mean_reversion.py",
+    "sha256": "b3dd9176ac97778c2c86cff803602b53fd407c24be72367bd42853680b4277a3"
+  },
+  "arguments": [
+    "{data}"
+  ],
+  "data": {
+    "ev-xauusd-2019.json.gz": "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77",
+    "ev-xauusd-2020.json.gz": "65041dfcf1256a63e9eac9881c0aeff091134f6b6f954b24ead925ecdf44c07d",
+    "ev-xauusd-2021.json.gz": "bedff3db15818f4aa0aa926f56ef6349ddefeb77422a1d8beff1ea826d0fc511",
+    "ev-xauusd-2022.json.gz": "4d50714a28d35029fe4c05c9fb2b3b0dc582c472b9ab6e5f2ca97069565de778",
+    "ev-xauusd-2023.json.gz": "d0121bfb60cedcc400eaeaf3f3424f59e539e6b5d8c01b81d7bfe0a6ab4d6eed",
+    "XAUUSD_2024_daily_ohlcv.csv": "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37",
+    "XAUUSD_2025_daily_ohlcv.csv": "906d84e65db6fc4ebe768a53acc83bca85f012a6ce8367776d4fe6c22a3a2407"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/mean-reversion.json",
+    "sha256": "f940646ba13c8871bf7f4535d8aedae6f90c7f357f64c05a4d68287a9562bb8b"
+  },
+  "recorded_with": {
+    "framework_version": "0.5.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "63d40d49123491ec4e8b9303bf0bb4ffdee1a61427ededbe272aacb31601a455"
+  }
+}

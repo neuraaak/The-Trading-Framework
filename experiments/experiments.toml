@@ -65,3 +65,18 @@ sources = [
     "touhid-2025",
 ]
 workstream = "walk-forward.md"
+
+[mean-reversion]
+archive = "mean-reversion.json"
+script = "mean_reversion.py"
+arguments = ["{data}"]
+sources = [
+    "ev-2019",
+    "ev-2020",
+    "ev-2021",
+    "ev-2022",
+    "ev-2023",
+    "touhid-2024",
+    "touhid-2025",
+]
+workstream = "mean-reversion.md"
