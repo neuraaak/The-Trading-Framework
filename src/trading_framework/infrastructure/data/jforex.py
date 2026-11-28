@@ -1,33 +1,37 @@
 """XAU/USD tick exports of JForex: strict reading, complete UTC days, Parquet store.
 
 The exports are made by hand in JForex (Dukascopy), in UTC, with a decimal point
-and `;` between columns. Only the UTC days an export fully covers are imported:
-one tick before the day and one after it. Each imported day is pinned in a lock
-file by its tick count and the SHA-256 of its normalised ticks.
+and `;` between columns, from one day to a whole year. They are read one UTC day
+at a time, so a year never sits in memory. Only the days an export fully covers
+are imported: one tick before the day and one after it. Each imported day is
+pinned in a lock file by its tick count and the SHA-256 of its normalised ticks.
 """
 
 import argparse
 import hashlib
+import io
+import shutil
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
+from itertools import groupby
 from pathlib import Path
 
 import polars as pl
 
 from trading_framework.domain.market import Bar
+from trading_framework.infrastructure.data.home import data_home
 
 __all__ = [
     "HEADER",
     "DivergentDay",
     "JForexTicks",
-    "complete_days",
     "daily_bars",
     "digest",
+    "export_days",
     "import_exports",
     "minute_bars",
-    "read_export",
 ]
 
 HEADER = "Time (UTC);Ask;Bid;AskVolume;BidVolume"
@@ -47,20 +51,25 @@ class DivergentDay(ValueError):
     """An export holds a day whose ticks differ from the version pinned in the lock."""
 
 
-def read_export(path: Path) -> pl.DataFrame:
-    """Ticks of one export, rejected whole on any malformed or inconsistent line."""
-    with path.open(encoding="ascii", newline="") as f:
-        header = f.readline().rstrip("\r\n")
-    if header != HEADER:
-        raise ValueError(f"{path.name}: header {header!r}, expected {HEADER!r}")
-    raw = pl.read_csv(path, separator=";", infer_schema=False, new_columns=COLUMNS)
+def _parse(lines: list[str], name: str, first: int) -> pl.DataFrame:
+    """Typed ticks of consecutive lines, the first being line `first` of the file."""
+    try:
+        raw = pl.read_csv(
+            io.StringIO("".join(lines)),
+            separator=";",
+            has_header=False,
+            infer_schema=False,
+            new_columns=COLUMNS,
+        )
+    except pl.exceptions.PolarsError as error:
+        raise ValueError(f"{name}: malformed lines from {first}") from error
     valid = pl.all_horizontal(
         pl.col(column).fill_null("").str.contains(pattern)
         for column, pattern in PATTERNS.items()
     )
-    bad = raw.with_row_index("line", offset=2).filter(~valid)
+    bad = raw.with_row_index("line", offset=first).filter(~valid)
     if bad.height:
-        raise ValueError(f"{path.name}: malformed line {bad['line'][0]}")
+        raise ValueError(f"{name}: malformed line {bad['line'][0]}")
     ticks = raw.select(
         pl.col("time").str.to_datetime(
             "%Y.%m.%d %H:%M:%S%.3f", time_unit="ms", time_zone="UTC"
@@ -69,18 +78,43 @@ def read_export(path: Path) -> pl.DataFrame:
         pl.col("ask_volume", "bid_volume").cast(VOLUME),
     )
     if not ticks["time"].is_sorted():
-        raise ValueError(f"{path.name}: ticks out of chronological order")
+        raise ValueError(f"{name}: ticks out of chronological order from line {first}")
     if (ticks["ask"] < ticks["bid"]).any():
-        raise ValueError(f"{path.name}: ask below bid")
+        raise ValueError(f"{name}: ask below bid from line {first}")
     return ticks
 
 
-def complete_days(ticks: pl.DataFrame) -> list[date]:
-    """UTC days with a tick before their start and one from the next day on."""
-    if ticks.is_empty():
-        return []
-    first, last = ticks["time"][0].date(), ticks["time"][-1].date()
-    return [first + timedelta(days=n) for n in range(1, (last - first).days)]
+def export_days(path: Path) -> Iterator[tuple[date, pl.DataFrame]]:
+    """Complete UTC days of an export, in order, closed days included.
+
+    A day is complete when the export holds a tick before it and one after it.
+    The file is read one day at a time; a malformed line raises when reached, so
+    a caller rejecting the whole file must consume every day before storing any.
+    """
+    with path.open(encoding="ascii", newline="") as f:
+        header = f.readline().rstrip("\r\n")
+        if header != HEADER:
+            raise ValueError(f"{path.name}: header {header!r}, expected {HEADER!r}")
+        numbered = ((n, line) for n, line in enumerate(f, start=2) if line.strip())
+        previous: tuple[date, pl.DataFrame] | None = None
+        framed = False  # the previous day has a tick before it
+        for _, group in groupby(numbered, key=lambda item: item[1][:10]):
+            items = list(group)
+            ticks = _parse([line for _, line in items], path.name, items[0][0])
+            day = ticks["time"][0].date()
+            if previous is not None:
+                before, before_ticks = previous
+                if ticks["time"][0] < before_ticks["time"][-1]:
+                    raise ValueError(
+                        f"{path.name}: ticks out of chronological order "
+                        f"from line {items[0][0]}"
+                    )
+                if framed:
+                    yield previous
+                for n in range(1, (day - before).days):
+                    yield before + timedelta(days=n), ticks.clear()
+                framed = True
+            previous = day, ticks
 
 
 def digest(day_ticks: pl.DataFrame) -> str:
@@ -162,31 +196,53 @@ def save_lock(lock: Path, pinned: dict[date, tuple[int, str]]) -> None:
 def import_exports(
     exports: Iterable[Path], store: Path, lock: Path
 ) -> dict[str, list[date]]:
-    """Store the complete days of each export, tick and M1, checked against the lock.
+    """Store the complete days of each export, checked against the lock.
 
-    A pinned day is never rewritten: identical, it is skipped; divergent, the
-    import stops with its files left as they were.
+    Each day gets its tick and M1 files; each year seen, its daily file rebuilt
+    from the M1 files. An export is rejected whole: its days are staged, and
+    stored only once the last line is read. A pinned day is never rewritten:
+    identical, it is skipped; divergent, the import stops with the store left
+    as it was.
     """
     pinned = load_lock(lock)
     report: dict[str, list[date]] = {"imported": [], "identical": []}
+    staging = store / ".staging"
     for export in exports:
-        ticks = read_export(export)
-        for day in complete_days(ticks):
-            day_ticks = ticks.filter(pl.col("time").dt.date() == day)
-            found = (day_ticks.height, digest(day_ticks))
-            if day in pinned and pinned[day] != found:
-                raise DivergentDay(f"{export.name}: {day} differs from the lock")
-            stored = _path(store, "ticks", day).exists() or not day_ticks.height
-            if day in pinned and stored:
-                report["identical"].append(day)
-                continue
-            if day_ticks.height:
-                _write(day_ticks, _path(store, "ticks", day))
-                _write(minute_bars(day_ticks), _path(store, "m1", day))
-            pinned[day] = found
-            report["imported"].append(day)
-        save_lock(lock, pinned)
+        shutil.rmtree(staging, ignore_errors=True)
+        staged = {}
+        try:
+            for day, day_ticks in export_days(export):
+                found = (day_ticks.height, digest(day_ticks))
+                if day in pinned and pinned[day] != found:
+                    raise DivergentDay(f"{export.name}: {day} differs from the lock")
+                stored = _path(store, "ticks", day).exists() or not day_ticks.height
+                if day in pinned and stored:
+                    report["identical"].append(day)
+                    continue
+                if day_ticks.height:
+                    _write(day_ticks, _path(staging, "ticks", day))
+                    _write(minute_bars(day_ticks), _path(staging, "m1", day))
+                staged[day] = found
+            for day, found in staged.items():
+                for scope in ("ticks", "m1") if found[0] else ():
+                    target = _path(store, scope, day)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    _path(staging, scope, day).replace(target)
+                pinned[day] = found
+                report["imported"].append(day)
+            save_lock(lock, pinned)
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+    for year in sorted({day.year for days in report.values() for day in days}):
+        _write_daily(store, year, pinned)
     return report
+
+
+def _write_daily(store: Path, year: int, pinned: dict[date, tuple[int, str]]) -> None:
+    days = sorted(day for day, (n, _) in pinned.items() if day.year == year and n)
+    if days:
+        minutes = pl.read_parquet([_path(store, "m1", day) for day in days])
+        _write(daily_bars(minutes), store / "daily" / f"{year}.parquet")
 
 
 @dataclass(frozen=True)
@@ -215,12 +271,19 @@ class JForexTicks:
     def minutes(self, start: date, end: date) -> pl.DataFrame:
         return self._scan("m1", start, end)
 
+    def daily(self, start: date, end: date) -> pl.DataFrame:
+        days = self._days(start, end)
+        if not days:
+            return pl.DataFrame()
+        years = range(days[0].year, days[-1].year + 1)
+        daily = pl.read_parquet([self.store / "daily" / f"{y}.parquet" for y in years])
+        return daily.filter(pl.col("day").is_between(start, end))
+
     def bars(self, start: date, end: date) -> list[Bar]:
         """Daily sessions at mid price, for the backtest; days without ticks are closed."""
-        minutes = self.minutes(start, end)
-        if minutes.is_empty():
+        daily = self.daily(start, end)
+        if daily.is_empty():
             return []
-        daily = daily_bars(minutes)
         return [
             Bar(day, open_, close)
             for day, open_, close in daily.select("day", "open", "close").iter_rows()
@@ -229,9 +292,9 @@ class JForexTicks:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("exports", type=Path, help="folder of the exports")
-    parser.add_argument("store", type=Path, help="for example .tmp/ticks/XAUUSD")
     parser.add_argument("lock", type=Path, help="for example data/XAUUSD-ticks.lock")
+    parser.add_argument("--exports", type=Path, default=data_home() / "jforex")
+    parser.add_argument("--store", type=Path, default=data_home() / "XAUUSD")
     args = parser.parse_args()
     try:
         report = import_exports(

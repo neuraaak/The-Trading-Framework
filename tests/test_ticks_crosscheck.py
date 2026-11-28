@@ -7,11 +7,12 @@ from pathlib import Path
 
 import pytest
 
+from trading_framework.infrastructure.data.home import data_home
 from trading_framework.infrastructure.data.jforex import JForexTicks, load_lock
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "data" / "XAUUSD-ticks.lock"
-STORE = ROOT / ".tmp" / "ticks" / "XAUUSD"
+STORE = data_home() / "XAUUSD"
 DATA = ROOT / ".tmp" / "dukascopy"
 TOLERANCE = Decimal("0.001")  # Touhid-HZ rounds its mid prices to 3 decimals
 
@@ -23,7 +24,7 @@ def touhid(year):
 
 
 @pytest.mark.integration
-@pytest.mark.skipif(not STORE.exists(), reason="no tick imported (.tmp/ticks/)")
+@pytest.mark.skipif(not STORE.exists(), reason="no tick imported in the data folder")
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_tick_days_match_touhid(year):
     days = [day for day in load_lock(LOCK) if day.year == year]

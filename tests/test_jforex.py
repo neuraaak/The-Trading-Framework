@@ -2,16 +2,17 @@
 
 from datetime import date
 from decimal import Decimal as D
+from pathlib import Path
 
 import pytest
 
+from trading_framework.infrastructure.data.home import data_home
 from trading_framework.infrastructure.data.jforex import (
     HEADER,
     DivergentDay,
     JForexTicks,
-    complete_days,
+    export_days,
     import_exports,
-    read_export,
 )
 
 # Day 2 is framed by a tick on day 1 and one on day 3: only day 2 is complete.
@@ -30,11 +31,15 @@ def export(tmp_path, lines, name="export.csv", newline="\r\n"):
     return path
 
 
+def days_of(path):
+    return {day: ticks.height for day, ticks in export_days(path)}
+
+
 def test_reads_ticks_with_integer_prices(tmp_path):
-    ticks = read_export(export(tmp_path, LINES))
-    assert ticks.height == 5
-    assert ticks["ask"][2] == D("101.000")
-    assert ticks["time"][1].isoformat() == "2024-01-02T00:00:00.100000+00:00"
+    [(day, ticks)] = export_days(export(tmp_path, LINES))
+    assert (day, ticks.height) == (date(2024, 1, 2), 3)
+    assert ticks["ask"][1] == D("101.000")
+    assert ticks["time"][0].isoformat() == "2024-01-02T00:00:00.100000+00:00"
 
 
 @pytest.mark.parametrize(
@@ -45,24 +50,33 @@ def test_reads_ticks_with_integer_prices(tmp_path):
         ("2024.01.02 00:00:01.000;100.004;100.001;0.00012", "malformed"),
         ("2024.01.02 00:00:00.050;100.004;100.001;0.00012;0.00012", "order"),
         ("2024.01.02 00:00:01.000;100.000;100.001;0.00012;0.00012", "ask below"),
+        ("2024.01.01 23:00:00.000;100.004;100.001;0.00012;0.00012", "order"),
     ],
 )
-def test_rejects_the_whole_export(tmp_path, line, reason):
+def test_rejects_inconsistent_lines(tmp_path, line, reason):
     path = export(tmp_path, [*LINES[:2], line])
     with pytest.raises(ValueError, match=reason):
-        read_export(path)
+        days_of(path)
 
 
 def test_rejects_another_time_zone(tmp_path):
     path = tmp_path / "eet.csv"
     path.write_text(HEADER.replace("UTC", "EET") + "\n", encoding="ascii")
     with pytest.raises(ValueError, match="header"):
-        read_export(path)
+        days_of(path)
 
 
 def test_only_framed_days_are_complete(tmp_path):
-    assert complete_days(read_export(export(tmp_path, LINES))) == [date(2024, 1, 2)]
-    assert complete_days(read_export(export(tmp_path, LINES[1:4]))) == []
+    assert days_of(export(tmp_path, LINES)) == {date(2024, 1, 2): 3}
+    assert days_of(export(tmp_path, LINES[1:4])) == {}
+
+
+def test_closed_day_inside_an_export_is_complete_and_empty(tmp_path):
+    lines = [LINES[0], LINES[4], "2024.01.04 00:00:00.000;99.000;98.990;0.1;0.1"]
+    assert days_of(export(tmp_path, lines)) == {
+        date(2024, 1, 2): 0,
+        date(2024, 1, 3): 1,
+    }
 
 
 def store_of(tmp_path):
@@ -109,3 +123,29 @@ def test_days_missing_from_the_lock_are_an_error(tmp_path):
     import_exports([export(tmp_path, LINES)], store, lock)
     with pytest.raises(ValueError, match="not imported, from 2024-01-03"):
         JForexTicks(store, lock).bars(date(2024, 1, 2), date(2024, 1, 3))
+
+
+def test_daily_file_per_year(tmp_path):
+    store, lock = store_of(tmp_path)
+    import_exports([export(tmp_path, LINES)], store, lock)
+    daily = JForexTicks(store, lock).daily(date(2024, 1, 2), date(2024, 1, 2))
+    assert daily.select("day", "open", "close", "ticks").rows() == [
+        (date(2024, 1, 2), D("100.0025"), D("99.4750"), 3)
+    ]
+    assert (store / "daily" / "2024.parquet").exists()
+
+
+def test_data_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("TTF_DATA_HOME", str(tmp_path))
+    assert data_home() == tmp_path
+    monkeypatch.delenv("TTF_DATA_HOME")
+    assert data_home() == Path.home() / ".the-trading-framework"
+
+
+def test_late_malformed_line_rejects_the_whole_export(tmp_path):
+    store, lock = store_of(tmp_path)
+    late = [*LINES, "2024.01.04 00:00:00.000;99,000;98,990;0,1;0,1"]
+    with pytest.raises(ValueError, match="malformed line 7"):
+        import_exports([export(tmp_path, late)], store, lock)
+    assert not lock.exists()
+    assert not any(path.is_file() for path in store.rglob("*"))
