@@ -37,7 +37,8 @@ GRID = [
     for entry in ("1.0", "1.5", "2.0")
 ]
 WARMUP = 50  # the 51st training session is the first evaluated
-SELECT = grid_selector(GRID, SimulatedBroker(SCENARIOS["main"]), WARMUP)
+MAIN = SimulatedBroker(SCENARIOS["main"])  # training always evaluates at main costs
+SELECT = grid_selector(GRID, MAIN, WARMUP)
 
 
 # ///////////////////////////////////////////////////////////////
@@ -51,31 +52,30 @@ def described(strategy):
     return None  # no eligible candidate: the fold stays flat
 
 
-def training_gap(training, strategy):
+def training_gap(training, strategy, trainer):
     """Gap to buy-and-hold at the strategy's own training exposure."""
-    broker = SimulatedBroker(SCENARIOS["main"])
-    fitted = replay(training, WARMUP, strategy, broker)
+    fitted = replay(training, WARMUP, strategy, trainer)
     q = exposure(fitted["journal"])["mean_exposure"]
-    equal = replay(training, WARMUP, BuyAndHold(q), broker)
+    equal = replay(training, WARMUP, BuyAndHold(q), trainer)
     return fitted["return_pct"] - equal["return_pct"]
 
 
-def scenario(source, costs):
-    broker = SimulatedBroker(costs)
-    tested = walk_forward(source, FOLDS, SELECT, broker)
+def scenario(source, broker, trainer=MAIN):
+    select = grid_selector(GRID, trainer, WARMUP)
+    tested = walk_forward(source, FOLDS, select, broker)
     ounce = walk_forward(source, FOLDS, lambda _: BuyAndHold(1), broker)
     folds = []
     for fold, result, one in zip(FOLDS, tested, ounce, strict=True):
         training = source.bars(fold.train_start, fold.test_start)
         training = [bar for bar in training if bar.day < fold.test_start]
-        selected = SELECT(training)
+        selected = select(training)
         q = exposure(result["journal"])["mean_exposure"]
         [equal] = walk_forward(source, [fold], lambda _, q=q: BuyAndHold(q), broker)
         folds.append(
             {
                 "year": fold.test_start.year,
                 "selected": described(selected),
-                "training_gap_points": training_gap(training, selected),
+                "training_gap_points": training_gap(training, selected, trainer),
                 "strategy": summary(result),
                 "one_ounce": summary(one),
                 "equal_exposure": summary(equal),
@@ -123,7 +123,10 @@ def main():
     parser.add_argument("folder", type=Path, help="local data folder (.tmp/dukascopy)")
     folder = parser.parse_args().folder
     source = SplicedSource(EvExport(folder), TouhidExport(folder), SWITCH)
-    scenarios = {name: scenario(source, costs) for name, costs in SCENARIOS.items()}
+    scenarios = {
+        name: scenario(source, SimulatedBroker(costs))
+        for name, costs in SCENARIOS.items()
+    }
     measured = {name: with_s8(folds) for name, folds in scenarios.items()}
     report = {
         "grid": [described(candidate) for candidate in GRID],

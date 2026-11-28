@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/tick-replay.md",
   "script": {
     "path": "experiments/tick_replay.py",
-    "sha256": "0781dcd0514321325575eb1995793c332d027e9462849bdab37ad72c4fb07ab0"
+    "sha256": "61b6b589cde89f5d6d8ab91a3f05687514e8eb766b3233d27274799ff879a657"
   },
   "arguments": [
     "{data}",
@@ -30,8 +30,8 @@
     "sha256": "c4aaf68ccdf3dda7b0c9ddb44b9f76ae142704e1ea4e2e5367a824c91b280ba7"
   },
   "recorded_with": {
-    "framework_version": "0.10.0",
+    "framework_version": "0.11.0",
     "python": "3.14.1",
-    "uv_lock_sha256": "eec6e97d45dc662c98760efd5bc904138be7ca97d495be2f3ea6411fba9313f5"
+    "uv_lock_sha256": "5342a47e126e1fc02310de091b383249b2650dd47be666c67886aefd5b49c0cd"
   }
 }

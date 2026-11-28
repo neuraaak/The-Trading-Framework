@@ -66,8 +66,7 @@ def summary(result):
     }
 
 
-def scenario(source, costs):
-    broker = SimulatedBroker(costs)
+def scenario(source, broker):
     strategy = walk_forward(source, FOLDS, lambda _: MA20, broker)
     ounce = walk_forward(source, FOLDS, lambda _: BuyAndHold(1), broker)
     folds = []
@@ -155,8 +154,8 @@ def main():
     args = parser.parse_args()
     ev, touhid = EvExport(args.folder), TouhidExport(args.folder)
     source = SplicedSource(ev, touhid, SWITCH)
-    main_folds = scenario(source, SCENARIOS["main"])
-    stress_folds = scenario(source, SCENARIOS["stress"])
+    main_folds = scenario(source, SimulatedBroker(SCENARIOS["main"]))
+    stress_folds = scenario(source, SimulatedBroker(SCENARIOS["stress"]))
     main_c, stress_c = criteria(main_folds), criteria(stress_folds)
     files = sorted(args.folder.glob("*"))
     report = {

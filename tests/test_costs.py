@@ -43,6 +43,15 @@ def test_quote_applies_the_adverse_gap():
     assert broker.quote(Order(-1, Timing.CLOSE), bar).price == D("109.70")
 
 
+def test_quote_applies_the_measured_spread_of_the_session():
+    bar, other = daily_bars([110, 120])
+    broker = SimulatedBroker(spreads={bar.day: (D("0.20"), D("1.00"))})
+    assert broker.quote(Order(1, Timing.OPEN), bar).price == D("110.20")
+    assert broker.quote(Order(-1, Timing.CLOSE), bar).price == D("109.40")
+    # Without a measured spread, the cost model's spread applies.
+    assert broker.quote(Order(1, Timing.OPEN), other).price == D("120.30")
+
+
 def test_carry_proportional_to_nights():
     broker = SimulatedBroker(CostModel(annual_financing=D("0.365")))
     friday = daily_bars([110], first=date(2024, 1, 5))[0]

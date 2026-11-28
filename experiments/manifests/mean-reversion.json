@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/mean-reversion.md",
   "script": {
     "path": "experiments/mean_reversion.py",
-    "sha256": "c2a039ef6b8e6dc87d6a427f916ff3511e0ded7eebe27c698c188faf52168d49"
+    "sha256": "244fb52fb0f44a1979859fccb8035beb601e3582918b76f514709614bf2356f3"
   },
   "arguments": [
     "{data}"
@@ -23,8 +23,8 @@
     "sha256": "f940646ba13c8871bf7f4535d8aedae6f90c7f357f64c05a4d68287a9562bb8b"
   },
   "recorded_with": {
-    "framework_version": "0.10.0",
+    "framework_version": "0.11.0",
     "python": "3.14.1",
-    "uv_lock_sha256": "eec6e97d45dc662c98760efd5bc904138be7ca97d495be2f3ea6411fba9313f5"
+    "uv_lock_sha256": "5342a47e126e1fc02310de091b383249b2650dd47be666c67886aefd5b49c0cd"
   }
 }

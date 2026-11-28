@@ -23,6 +23,7 @@ import shutil
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
 
@@ -311,6 +312,21 @@ class JForexTicks:
             Bar(day, open_, close)
             for day, open_, close in daily.select("day", "open", "close").iter_rows()
         ]
+
+    def spreads(self, start: date, end: date) -> dict[date, tuple[Decimal, Decimal]]:
+        """Mean spread of the first and of the last minute of each session, where
+        the open and the close fill, to 0.0001 USD.
+        """
+        minutes = self.minutes(start, end)
+        if minutes.is_empty():
+            return {}
+        sessions = minutes.group_by(day=pl.col("time").dt.date(), maintain_order=True)
+        return {
+            day: (Decimal(str(round(first, 4))), Decimal(str(round(last, 4))))
+            for day, first, last in sessions.agg(
+                first=pl.col("spread").first(), last=pl.col("spread").last()
+            ).iter_rows()
+        }
 
 
 # ///////////////////////////////////////////////////////////////

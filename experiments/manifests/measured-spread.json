@@ -1,0 +1,31 @@
+{
+  "experiment": "measured-spread",
+  "workstream": "docs/workstreams/measured-spread.md",
+  "script": {
+    "path": "experiments/measured_spread.py",
+    "sha256": "aef9530a4b33b48ce8b2fe59065d3d59237cdcdd41f4af01fed7620ccaeb30cc"
+  },
+  "arguments": [
+    "{data}",
+    "{ticks}"
+  ],
+  "data": {
+    "ev-xauusd-2019.json.gz": "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77"
+  },
+  "ticks": {
+    "from": "2020-01-01",
+    "to": "2025-12-31",
+    "days": 2192,
+    "lock_sha256": "288b7707af932099ecccfae6df024cef3ff081f91f7248744d3b8da8173f10e9"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/measured-spread.json",
+    "sha256": "05cea953da4784b49cf932179d6de3aae396c004e25d1c845b1806b8ec3969df"
+  },
+  "recorded_with": {
+    "framework_version": "0.11.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "5342a47e126e1fc02310de091b383249b2650dd47be666c67886aefd5b49c0cd"
+  }
+}

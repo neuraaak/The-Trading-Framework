@@ -44,11 +44,11 @@ REFERENCES = ("strategy", "one_ounce", "equal_exposure")
 def campaigns(source):
     """Fold summaries, criteria and verdict of both campaigns, and their journals."""
     ma = {
-        name: ma_campaign.scenario(source, c)
+        name: ma_campaign.scenario(source, SimulatedBroker(c))
         for name, c in ma_campaign.SCENARIOS.items()
     }
     mr = {
-        name: mr_campaign.scenario(source, c)
+        name: mr_campaign.scenario(source, SimulatedBroker(c))
         for name, c in mr_campaign.SCENARIOS.items()
     }
     ma_c = {name: ma_campaign.criteria(folds) for name, folds in ma.items()}

@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/walk-forward.md",
   "script": {
     "path": "experiments/walk_forward.py",
-    "sha256": "f92a7365a20dea55279518cc33edeb87decf7f29358c0429e21c5dbce0e896b0"
+    "sha256": "3b7abad8516cdd20dd752d5606cb006057fb38d300364d0745f23e4e254ef67b"
   },
   "arguments": [
     "{data}",
@@ -24,8 +24,8 @@
     "sha256": "5fd21845947d9e4218e246b6988a48a09ac350460172f1cf2a3d278df67338ee"
   },
   "recorded_with": {
-    "framework_version": "0.10.0",
+    "framework_version": "0.11.0",
     "python": "3.14.1",
-    "uv_lock_sha256": "eec6e97d45dc662c98760efd5bc904138be7ca97d495be2f3ea6411fba9313f5"
+    "uv_lock_sha256": "5342a47e126e1fc02310de091b383249b2650dd47be666c67886aefd5b49c0cd"
   }
 }

@@ -109,3 +109,11 @@ sources = [
 ]
 ticks = [2020-01-01, 2025-12-31]
 workstream = "tick-replay.md"
+
+[measured-spread]
+archive = "measured-spread.json"
+script = "measured_spread.py"
+arguments = ["{data}", "{ticks}"]
+sources = ["ev-2019"]
+ticks = [2020-01-01, 2025-12-31]
+workstream = "measured-spread.md"

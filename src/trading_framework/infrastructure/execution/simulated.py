@@ -9,7 +9,8 @@
 # IMPORTS
 # ///////////////////////////////////////////////////////////////
 # Standard library
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 
@@ -52,14 +53,29 @@ class CostModel:
         """Adverse gap from the mid price, applied once per executed ounce."""
         return self.spread / 2 + self.slippage + self.commission
 
+    def with_spread(self, spread: Decimal) -> Decimal:
+        """Adverse gap of one execution at a measured `spread`."""
+        return spread / 2 + self.slippage + self.commission
+
 
 @dataclass(frozen=True)
 class SimulatedBroker:
+    """Fills at mid price plus the costs; `spreads` holds the measured spread of each
+    session, at its open and at its close, and the cost model's spread covers the
+    sessions it lacks.
+    """
+
     costs: CostModel = CostModel()
+    spreads: Mapping[date, tuple[Decimal, Decimal]] = field(default_factory=dict)
 
     def quote(self, order: Order, bar: Bar) -> Fill:
-        mid = bar.open if order.timing is Timing.OPEN else bar.close
-        cost = self.costs.per_execution
+        at_open = order.timing is Timing.OPEN
+        mid = bar.open if at_open else bar.close
+        measured = self.spreads.get(bar.day)
+        if measured is None:
+            cost = self.costs.per_execution
+        else:
+            cost = self.costs.with_spread(measured[0] if at_open else measured[1])
         return Fill(mid + cost if order.quantity > 0 else mid - cost, cost)
 
     def carry(self, position: Quantity, bar: Bar, next_day: date) -> Decimal:

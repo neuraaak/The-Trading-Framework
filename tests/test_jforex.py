@@ -124,6 +124,10 @@ def test_import_pins_days_and_derives_bars(tmp_path):
     assert source.bars(date(2024, 1, 2), date(2024, 1, 2)) == [
         (date(2024, 1, 2), D("100.0025"), D("99.4750"))
     ]
+    # Spread of the first minute (two ticks) and of the last one (one tick).
+    assert source.spreads(date(2024, 1, 2), date(2024, 1, 2)) == {
+        date(2024, 1, 2): (D("0.0065"), D("0.05"))
+    }
 
 
 def test_same_day_from_another_export_is_identical(tmp_path):
