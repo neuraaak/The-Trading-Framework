@@ -4,7 +4,8 @@
 # Each one replays a script of this folder on the data
 # collected by `uv run poe data`; {data} is that folder and {archives} the
 # folder of the archived results, {ticks} the tick store imported by
-# `ttf ticks import`, whose days `ticks` pins. `uv run poe experiments` rewrites every
+# `ttf ticks import`, whose days `ticks` pins, and {seed} the `seed` of a random
+# experiment. `uv run poe experiments` rewrites every
 # archive and its manifest; the replay tests check they still match.
 
 [first-backtest]
@@ -117,3 +118,12 @@ arguments = ["{data}", "{ticks}"]
 sources = ["ev-2019"]
 ticks = [2020-01-01, 2025-12-31]
 workstream = "measured-spread.md"
+
+[robustness]
+archive = "robustness.json"
+script = "robustness.py"
+arguments = ["{data}", "{ticks}", "{seed}"]
+sources = ["ev-2019"]
+ticks = [2020-01-01, 2025-12-31]
+seed = 20261128
+workstream = "robustness.md"

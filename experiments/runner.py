@@ -68,7 +68,9 @@ def replay(name: str) -> str:
     """Output of the experiment's script, with LF line endings."""
     experiment = EXPERIMENTS[name]
     arguments = [
-        argument.format(data=DATA, archives=ARCHIVES, ticks=TICKS)
+        argument.format(
+            data=DATA, archives=ARCHIVES, ticks=TICKS, seed=experiment.get("seed")
+        )
         for argument in experiment["arguments"]
     ]
     return subprocess.run(
@@ -84,7 +86,7 @@ def manifest(name: str) -> dict[str, Any]:
     """What reproduces the experiment (framing §19), and the context it ran in.
 
     The script pins the strategy, its parameters, the periods and the costs; the
-    seed stays empty since every experiment is deterministic.
+    seed stays empty for a deterministic experiment.
     """
     experiment = EXPERIMENTS[name]
     return {
@@ -104,7 +106,7 @@ def manifest(name: str) -> dict[str, Any]:
             if "ticks" in experiment
             else {}
         ),
-        "seed": None,
+        "seed": experiment.get("seed"),
         "archive": {
             "path": f"docs/workstreams/{experiment['archive']}",
             "sha256": sha256(ARCHIVES / experiment["archive"]),

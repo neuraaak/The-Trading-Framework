@@ -1,0 +1,32 @@
+{
+  "experiment": "robustness",
+  "workstream": "docs/workstreams/robustness.md",
+  "script": {
+    "path": "experiments/robustness.py",
+    "sha256": "8fedb3a64952a17d3c42263fa3f125d628c7992ded0f4528153f862aea682253"
+  },
+  "arguments": [
+    "{data}",
+    "{ticks}",
+    "{seed}"
+  ],
+  "data": {
+    "ev-xauusd-2019.json.gz": "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77"
+  },
+  "ticks": {
+    "from": "2020-01-01",
+    "to": "2025-12-31",
+    "days": 2192,
+    "lock_sha256": "288b7707af932099ecccfae6df024cef3ff081f91f7248744d3b8da8173f10e9"
+  },
+  "seed": 20261128,
+  "archive": {
+    "path": "docs/workstreams/robustness.json",
+    "sha256": "7a8972a8aa384b01f0257be37685351a7e88094c0c142949ad78f35de6440821"
+  },
+  "recorded_with": {
+    "framework_version": "0.12.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "0b63429b3925428f7e15c09781a885462442aa13e7936ab292849fe389aed571"
+  }
+}
