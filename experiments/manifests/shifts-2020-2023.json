@@ -1,0 +1,28 @@
+{
+  "experiment": "shifts-2020-2023",
+  "workstream": "docs/workstreams/shifts-2020-2023.md",
+  "script": {
+    "path": "experiments/shifts_2020_2023.py",
+    "sha256": "e5b037310ffbdc124e2e318a3ab7c5036ccd37ab304a62ed9ed35e772d14cd9e"
+  },
+  "arguments": [
+    "{data}"
+  ],
+  "data": {
+    "ev-xauusd-2019.json.gz": "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77",
+    "ev-xauusd-2020.json.gz": "65041dfcf1256a63e9eac9881c0aeff091134f6b6f954b24ead925ecdf44c07d",
+    "ev-xauusd-2021.json.gz": "bedff3db15818f4aa0aa926f56ef6349ddefeb77422a1d8beff1ea826d0fc511",
+    "ev-xauusd-2022.json.gz": "4d50714a28d35029fe4c05c9fb2b3b0dc582c472b9ab6e5f2ca97069565de778",
+    "ev-xauusd-2023.json.gz": "d0121bfb60cedcc400eaeaf3f3424f59e539e6b5d8c01b81d7bfe0a6ab4d6eed"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/shifts-2020-2023.csv",
+    "sha256": "0d9048883ef16ce00bea8ca97b9aa7c4235b2374254585656c5ca3cf4b9003ec"
+  },
+  "recorded_with": {
+    "framework_version": "0.4.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "7a99b36ceabeb70f3984a73c1b5ee2c3765eaa37ea2354d5724ba22d1f41be19"
+  }
+}

@@ -1,6 +1,6 @@
 # Framework foundations: package, tests and risk manager
 
-The code of the workstreams lives in the `trading_framework` package, organised as a light hexagonal architecture. The scripts in `scripts/` only keep the protocol of each experiment and stay out of the repository. The archived replays are reproduced identically.
+The code of the workstreams lives in the `trading_framework` package, organised as a light hexagonal architecture. The scripts in `experiments/` only keep the protocol of each experiment. The archived replays are reproduced identically, each with its [manifest](experiments.md).
 
 ## Decision on the 20 moving average
 
@@ -10,11 +10,11 @@ The strategy becomes a **deterministic reference** of the framework, with no fur
 
 ## Layers
 
-| Layer | Modules | Role |
-| --- | --- | --- |
-| `domain` | `market`, `orders`, `portfolio`, `risk`, `strategies`, `metrics` | Pure logic: bars, orders and fills, portfolio, risk veto, strategies and metrics |
-| `application` | `ports`, `backtest`, `walk_forward` | `BarSource` and `Broker` ports, and the backtest and [walk-forward](walk-forward.md) use cases |
-| `infrastructure` | `data`, `execution` | Touhid-HZ and EV Trading Labs adapters, their splicing, source collection, simulated broker |
+| Layer            | Modules                                                          | Role                                                                                           |
+| ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `domain`         | `market`, `orders`, `portfolio`, `risk`, `strategies`, `metrics` | Pure logic: bars, orders and fills, portfolio, risk veto, strategies and metrics               |
+| `application`    | `ports`, `backtest`, `walk_forward`                              | `BarSource` and `Broker` ports, and the backtest and [walk-forward](walk-forward.md) use cases |
+| `infrastructure` | `data`, `execution`                                              | Touhid-HZ and EV Trading Labs adapters, their splicing, source collection, simulated broker    |
 
 Dependencies always point inward: infrastructure, then application, then domain. Import-linter contracts check it, together with the independence of the risk manager from strategies, portfolio and metrics, and the independence of data adapters from execution adapters.
 
@@ -38,7 +38,7 @@ The files stay out of the repository. Both Touhid-HZ repositories are published 
 
 ## Checks
 
-The hand-computable case of the [first run](first-backtest.md) is a test. With 150 USD, buying one ounce at 110 USD leaves 40 USD. With 105 USD, the order is refused and the balance stays at 105 USD. Use-case tests run on in-memory fakes of the ports, without data or network. The replays of the archived workstreams are integration tests, like the published exposures: 167 days out of 253 in 2024, 0.760 ounce on average in 2025 and the invested days of 2020 to 2023. They are skipped when the data in `.tmp/dukascopy/` or the scripts are missing.
+The hand-computable case of the [first run](first-backtest.md) is a test. With 150 USD, buying one ounce at 110 USD leaves 40 USD. With 105 USD, the order is refused and the balance stays at 105 USD. Use-case tests run on in-memory fakes of the ports, without data or network. The replays of the archived workstreams are integration tests, like the published exposures: 167 days out of 253 in 2024, 0.760 ounce on average in 2025 and the invested days of 2020 to 2023. They are skipped when the data in `.tmp/dukascopy/` are missing.
 
 When the code moved to English, the new outputs were translated back to the former French vocabulary and compared key by key with the French archives. All six matched, the logged unit cost aside. The archives were then regenerated with the English vocabulary.
 

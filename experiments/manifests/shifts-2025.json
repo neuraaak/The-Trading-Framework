@@ -1,0 +1,26 @@
+{
+  "experiment": "shifts-2025",
+  "workstream": "docs/workstreams/shifts-2025.md",
+  "script": {
+    "path": "experiments/shifts_2025.py",
+    "sha256": "70407df032679a09dbee4af6ce333a1b943076a6f7e6c934567514ce57275d3e"
+  },
+  "arguments": [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "{data}/XAUUSD_2025_daily_ohlcv.csv"
+  ],
+  "data": {
+    "XAUUSD_2024_daily_ohlcv.csv": "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37",
+    "XAUUSD_2025_daily_ohlcv.csv": "906d84e65db6fc4ebe768a53acc83bca85f012a6ce8367776d4fe6c22a3a2407"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/shifts-2025.csv",
+    "sha256": "1bb61d212b523d268f9cf6f50c9cb331cd05b97e02513efef11131e54b648758"
+  },
+  "recorded_with": {
+    "framework_version": "0.4.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "7a99b36ceabeb70f3984a73c1b5ee2c3765eaa37ea2354d5724ba22d1f41be19"
+  }
+}

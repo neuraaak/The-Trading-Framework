@@ -4,11 +4,11 @@ Next in the workstream · [Test of the investment dates at identical exposure](s
 
 Over 312 UTC quoted days, the strategy gains 1,148.51 USD on a simulated capital of 5,000 USD. It ends 544.24 USD behind buy-and-hold of one ounce and 31.29 USD ahead of buy-and-hold of 0.66 ounce.
 
-| Portfolio | Simulated net return | Max decline at closes | Mean exposure in ounces | Round trips | Simulated costs |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Moving average 20 | +22.97 % | 6.35 % | 0.760 | 15 | 9.00 USD |
-| Buy-and-hold, 1 ounce | +33.85 % | 6.40 % | 1.000 | 1 | 0.60 USD |
-| Buy-and-hold, 0.66 ounce | +22.34 % | 4.63 % | 0.660 | 1 | 0.396 USD |
+| Portfolio                | Simulated net return | Max decline at closes | Mean exposure in ounces | Round trips | Simulated costs |
+| ------------------------ | -------------------: | --------------------: | ----------------------: | ----------: | --------------: |
+| Moving average 20        |             +22.97 % |                6.35 % |                   0.760 |          15 |        9.00 USD |
+| Buy-and-hold, 1 ounce    |             +33.85 % |                6.40 % |                   1.000 |           1 |        0.60 USD |
+| Buy-and-hold, 0.66 ounce |             +22.34 % |                4.63 % |                   0.660 |           1 |       0.396 USD |
 
 The strategy held one ounce on 237 days. Its 0.63-point lead over the reduced reference comes with a mean exposure higher by about 0.10 ounce and a max decline higher by 1.72 points. This return gap is therefore not enough to establish an edge in the choice of the invested days.
 
@@ -21,5 +21,5 @@ The CSV calendar check covers every UTC date of 2025 except Saturdays and Good F
 From the project root, the replay uses the two daily CSV files by Touhid-HZ built from Dukascopy quotes. [2024 source](https://github.com/Touhid-HZ/xauusd-tick-data-2024) · [2025 source](https://github.com/Touhid-HZ/xauusd-tick-data-2025) · [File fingerprints and daily journal](continuous-backtest-2025.json)
 
 ```shell
-uv run python scripts/backtest_2025.py .tmp/dukascopy/XAUUSD_2024_daily_ohlcv.csv .tmp/dukascopy/XAUUSD_2025_daily_ohlcv.csv
+uv run python experiments/backtest_2025.py .tmp/dukascopy/XAUUSD_2024_daily_ohlcv.csv .tmp/dukascopy/XAUUSD_2025_daily_ohlcv.csv
 ```

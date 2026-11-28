@@ -1,0 +1,67 @@
+# Archived experiments. Each one replays a script of this folder on the data
+# collected by `uv run poe data`; {data} is that folder and {archives} the
+# folder of the archived results. `uv run poe experiments` rewrites every
+# archive and its manifest; the replay tests check they still match.
+
+[first-backtest]
+archive = "first-backtest-result.json"
+script = "first_backtest.py"
+arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv"]
+sources = ["touhid-2024"]
+workstream = "first-backtest.md"
+
+[continuous-backtest-2024]
+archive = "continuous-backtest-2024.json"
+script = "first_backtest.py"
+arguments = [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "--evaluation",
+    "2024-03-11",
+    "--end",
+    "2024-12-31",
+]
+sources = ["touhid-2024"]
+workstream = "backtests-2024.md"
+
+[continuous-backtest-2025]
+archive = "continuous-backtest-2025.json"
+script = "backtest_2025.py"
+arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv", "{data}/XAUUSD_2025_daily_ohlcv.csv"]
+sources = ["touhid-2024", "touhid-2025"]
+workstream = "backtests-2025.md"
+
+[shifts-2025]
+archive = "shifts-2025.csv"
+script = "shifts_2025.py"
+arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv", "{data}/XAUUSD_2025_daily_ohlcv.csv"]
+sources = ["touhid-2024", "touhid-2025"]
+workstream = "shifts-2025.md"
+
+[shifts-2020-2023]
+archive = "shifts-2020-2023.csv"
+script = "shifts_2020_2023.py"
+arguments = ["{data}"]
+sources = ["ev-2019", "ev-2020", "ev-2021", "ev-2022", "ev-2023"]
+workstream = "shifts-2020-2023.md"
+
+[cost-sensitivity]
+archive = "cost-sensitivity.csv"
+script = "cost_sensitivity.py"
+arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv", "{data}/XAUUSD_2025_daily_ohlcv.csv"]
+sources = ["touhid-2024", "touhid-2025"]
+workstream = "cfd-costs.md"
+
+[walk-forward]
+archive = "walk-forward.json"
+script = "walk_forward.py"
+arguments = ["{data}", "{archives}/continuous-backtest-2025.json"]
+sources = [
+    "ev-2019",
+    "ev-2020",
+    "ev-2021",
+    "ev-2022",
+    "ev-2023",
+    "touhid-2024",
+    "touhid-2025",
+]
+workstream = "walk-forward.md"

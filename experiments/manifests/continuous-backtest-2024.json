@@ -1,0 +1,28 @@
+{
+  "experiment": "continuous-backtest-2024",
+  "workstream": "docs/workstreams/backtests-2024.md",
+  "script": {
+    "path": "experiments/first_backtest.py",
+    "sha256": "b8ff7de7efce6fbee61bdaa14ed71bd15406794b92877462cf2b2681c093d6e5"
+  },
+  "arguments": [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "--evaluation",
+    "2024-03-11",
+    "--end",
+    "2024-12-31"
+  ],
+  "data": {
+    "XAUUSD_2024_daily_ohlcv.csv": "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/continuous-backtest-2024.json",
+    "sha256": "d4b19ebb43e1394da9bb9c9f8cdb4de8fbfe821c5c1e10470a0dadfd2b68f879"
+  },
+  "recorded_with": {
+    "framework_version": "0.4.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "7a99b36ceabeb70f3984a73c1b5ee2c3765eaa37ea2354d5724ba22d1f41be19"
+  }
+}

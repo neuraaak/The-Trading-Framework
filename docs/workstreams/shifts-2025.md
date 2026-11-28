@@ -11,7 +11,7 @@ The alternatives return between 12.59 % and 55.21 %. They overlap and reuse the 
 The yearly journal was reproduced. For each rotation, an independent computation added up the changes between successive opens during the invested days, valued the last day at its close and deducted the costs. The 90 returns match those of the simulator.
 
 ```shell
-uv run python scripts/shifts_2025.py .tmp/dukascopy/XAUUSD_2024_daily_ohlcv.csv .tmp/dukascopy/XAUUSD_2025_daily_ohlcv.csv
+uv run python experiments/shifts_2025.py .tmp/dukascopy/XAUUSD_2024_daily_ohlcv.csv .tmp/dukascopy/XAUUSD_2025_daily_ohlcv.csv
 ```
 
 [Results per shift, with return and drawdown](shifts-2025.csv) · [Protocol and price sources](backtests-2025.md)

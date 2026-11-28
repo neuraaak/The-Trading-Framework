@@ -1,0 +1,26 @@
+{
+  "experiment": "cost-sensitivity",
+  "workstream": "docs/workstreams/cfd-costs.md",
+  "script": {
+    "path": "experiments/cost_sensitivity.py",
+    "sha256": "44cc3b81a8664b682bb52e1580098c112a853d4c55ac64af5d5396cf77f4d5c3"
+  },
+  "arguments": [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "{data}/XAUUSD_2025_daily_ohlcv.csv"
+  ],
+  "data": {
+    "XAUUSD_2024_daily_ohlcv.csv": "bf794d62fc3e7b76bfe9414909d4960dbcff18d3a0a4c71e8b803b46127edd37",
+    "XAUUSD_2025_daily_ohlcv.csv": "906d84e65db6fc4ebe768a53acc83bca85f012a6ce8367776d4fe6c22a3a2407"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/cost-sensitivity.csv",
+    "sha256": "63159ee823355dbb34906cd6a95cdfbfef012ca339d5a2205b536e6df7b95b00"
+  },
+  "recorded_with": {
+    "framework_version": "0.4.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "7a99b36ceabeb70f3984a73c1b5ee2c3765eaa37ea2354d5724ba22d1f41be19"
+  }
+}

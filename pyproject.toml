@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "the-trading-framework"
-version = "0.3.0"
+version = "0.4.0"
 description = "Quantitative research framework, first implemented on XAU/USD."
 readme = "README.md"
 license = "Apache-2.0"
@@ -73,6 +73,8 @@ docs = { cmd = "mkdocs serve", help = "Serve the documentation locally" }
 read-version = '''python -c "import tomllib, pathlib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])"'''
 # Download missing sources and check the fingerprint of files already present.
 data = { cmd = "python -m trading_framework.infrastructure.data.collect .tmp/dukascopy", help = "Collect the market data into .tmp/" }
+# Replay the archived experiments, rewriting their archives and manifests.
+experiments = { cmd = "python experiments/runner.py", help = "Replay the archived experiments and rewrite their manifests" }
 
 # grimp resolves the root package from the current directory, hence PYTHONPATH=src.
 [tool.poe.tasks.graph]
@@ -106,6 +108,8 @@ ignore = ["E501", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*" = ["S101", "S603"]
+# The runner only executes the scripts declared next to it.
+"experiments/runner.py" = ["S603"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["trading_framework"]

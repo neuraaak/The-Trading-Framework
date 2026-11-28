@@ -1,0 +1,94 @@
+"""Replay the archived experiments, then rewrite each archive and its manifest."""
+
+import argparse
+import hashlib
+import json
+import platform
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from typing import Any
+
+from trading_framework import __version__
+from trading_framework.infrastructure.data.sources import SOURCES
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DATA = ROOT / ".tmp" / "dukascopy"
+ARCHIVES = ROOT / "docs" / "workstreams"
+EXPERIMENTS: dict[str, dict[str, Any]] = tomllib.loads(
+    (HERE / "experiments.toml").read_text(encoding="utf-8")
+)
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def replay(name: str) -> str:
+    """Output of the experiment's script, with LF line endings."""
+    experiment = EXPERIMENTS[name]
+    arguments = [
+        argument.format(data=DATA, archives=ARCHIVES)
+        for argument in experiment["arguments"]
+    ]
+    return subprocess.run(
+        [sys.executable, HERE / experiment["script"], *arguments],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout
+
+
+def manifest(name: str) -> dict[str, Any]:
+    """What reproduces the experiment (framing §19), and the context it ran in.
+
+    The script pins the strategy, its parameters, the periods and the costs; the
+    seed stays empty since every experiment is deterministic.
+    """
+    experiment = EXPERIMENTS[name]
+    return {
+        "experiment": name,
+        "workstream": f"docs/workstreams/{experiment['workstream']}",
+        "script": {
+            "path": f"experiments/{experiment['script']}",
+            "sha256": sha256(HERE / experiment["script"]),
+        },
+        "arguments": experiment["arguments"],
+        "data": {
+            SOURCES[source]["file"]: SOURCES[source]["sha256"]
+            for source in experiment["sources"]
+        },
+        "seed": None,
+        "archive": {
+            "path": f"docs/workstreams/{experiment['archive']}",
+            "sha256": sha256(ARCHIVES / experiment["archive"]),
+        },
+        "recorded_with": {
+            "framework_version": __version__,
+            "python": platform.python_version(),
+            "uv_lock_sha256": sha256(ROOT / "uv.lock"),
+        },
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help="experiments to replay (all)")
+    # In file order: an experiment may read the archive of an earlier one.
+    names = parser.parse_args().names or list(EXPERIMENTS)
+    if unknown := set(names) - set(EXPERIMENTS):
+        parser.error(f"unknown experiments: {', '.join(sorted(unknown))}")
+    for name in names:
+        archive = ARCHIVES / EXPERIMENTS[name]["archive"]
+        archive.write_text(replay(name), encoding="utf-8", newline="\n")
+        path = HERE / "manifests" / f"{name}.json"
+        text = json.dumps(manifest(name), indent=2) + "\n"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        print(f"{name}: {archive.relative_to(ROOT).as_posix()}")
+
+
+if __name__ == "__main__":
+    main()
