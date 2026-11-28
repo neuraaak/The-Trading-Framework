@@ -127,3 +127,12 @@ sources = ["ev-2019"]
 ticks = [2020-01-01, 2025-12-31]
 seed = 20261128
 workstream = "robustness.md"
+
+[lightgbm-direction]
+archive = "lightgbm-direction.json"
+script = "lightgbm_direction.py"
+arguments = ["{data}", "{ticks}", "{archives}/measured-spread.json", "{seed}"]
+sources = ["ev-2019"]
+ticks = [2020-01-01, 2025-12-31]
+seed = 20261128
+workstream = "lightgbm-direction.md"

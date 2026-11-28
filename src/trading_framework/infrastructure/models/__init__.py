@@ -1,0 +1,6 @@
+# ///////////////////////////////////////////////////////////////
+# MODELS - Machine learning adapters, behind the optional [ml] extra
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
+"""Machine learning adapters, behind the optional [ml] extra."""
