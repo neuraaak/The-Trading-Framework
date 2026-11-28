@@ -85,8 +85,10 @@ def store_of(tmp_path):
 
 def test_import_pins_days_and_derives_bars(tmp_path):
     store, lock = store_of(tmp_path)
-    report = import_exports([export(tmp_path, LINES)], store, lock)
+    path = export(tmp_path, LINES)
+    report = import_exports([path], store, lock)
     assert report == {"imported": [date(2024, 1, 2)], "identical": []}
+    assert not path.exists()
     assert lock.read_text(encoding="utf-8").splitlines()[1].startswith("2024-01-02 3 ")
     source = JForexTicks(store, lock)
     minutes = source.minutes(date(2024, 1, 2), date(2024, 1, 2))
@@ -113,9 +115,11 @@ def test_divergent_day_stops_and_keeps_the_store(tmp_path):
     import_exports([export(tmp_path, LINES)], store, lock)
     stored = (store / "ticks" / "2024" / "01" / "02.parquet").read_bytes()
     changed = [*LINES[:2], LINES[2].replace("101;", "102;"), *LINES[3:]]
+    path = export(tmp_path, changed, "changed.csv")
     with pytest.raises(DivergentDay, match="2024-01-02"):
-        import_exports([export(tmp_path, changed, "changed.csv")], store, lock)
+        import_exports([path], store, lock)
     assert (store / "ticks" / "2024" / "01" / "02.parquet").read_bytes() == stored
+    assert path.exists()
 
 
 def test_days_missing_from_the_lock_are_an_error(tmp_path):
@@ -145,7 +149,9 @@ def test_data_home(monkeypatch, tmp_path):
 def test_late_malformed_line_rejects_the_whole_export(tmp_path):
     store, lock = store_of(tmp_path)
     late = [*LINES, "2024.01.04 00:00:00.000;99,000;98,990;0,1;0,1"]
+    path = export(tmp_path, late)
     with pytest.raises(ValueError, match="malformed line 7"):
-        import_exports([export(tmp_path, late)], store, lock)
+        import_exports([path], store, lock)
+    assert path.exists()
     assert not lock.exists()
     assert not any(path.is_file() for path in store.rglob("*"))

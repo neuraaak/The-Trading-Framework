@@ -4,7 +4,8 @@ The exports are made by hand in JForex (Dukascopy), in UTC, with a decimal point
 and `;` between columns, from one day to a whole year. They are read one UTC day
 at a time, so a year never sits in memory. Only the days an export fully covers
 are imported: one tick before the day and one after it. Each imported day is
-pinned in a lock file by its tick count and the SHA-256 of its normalised ticks.
+pinned in the store's lock file by its tick count and the SHA-256 of its
+normalised ticks.
 """
 
 import argparse
@@ -31,6 +32,7 @@ __all__ = [
     "digest",
     "export_days",
     "import_exports",
+    "lock_of",
     "minute_bars",
 ]
 
@@ -175,6 +177,11 @@ def _write(frame: pl.DataFrame, target: Path) -> None:
     partial.replace(target)
 
 
+def lock_of(store: Path) -> Path:
+    """The lock of a store: local, like the days it pins."""
+    return store / "ticks.lock"
+
+
 def load_lock(lock: Path) -> dict[date, tuple[int, str]]:
     if not lock.exists():
         return {}
@@ -200,9 +207,9 @@ def import_exports(
 
     Each day gets its tick and M1 files; each year seen, its daily file rebuilt
     from the M1 files. An export is rejected whole: its days are staged, and
-    stored only once the last line is read. A pinned day is never rewritten:
-    identical, it is skipped; divergent, the import stops with the store left
-    as it was.
+    stored only once the last line is read, then the export file is deleted. A
+    pinned day is never rewritten: identical, it is skipped; divergent, the
+    import stops with the store and the export left as they were.
     """
     pinned = load_lock(lock)
     report: dict[str, list[date]] = {"imported": [], "identical": []}
@@ -231,6 +238,7 @@ def import_exports(
                 pinned[day] = found
                 report["imported"].append(day)
             save_lock(lock, pinned)
+            export.unlink()  # its days are stored: the CSV only takes space
         finally:
             shutil.rmtree(staging, ignore_errors=True)
     for year in sorted({day.year for days in report.values() for day in days}):
@@ -292,13 +300,12 @@ class JForexTicks:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("lock", type=Path, help="for example data/XAUUSD-ticks.lock")
     parser.add_argument("--exports", type=Path, default=data_home() / "jforex")
     parser.add_argument("--store", type=Path, default=data_home() / "XAUUSD")
     args = parser.parse_args()
     try:
         report = import_exports(
-            sorted(args.exports.glob("*.csv")), args.store, args.lock
+            sorted(args.exports.glob("*.csv")), args.store, lock_of(args.store)
         )
     except (OSError, ValueError, pl.exceptions.PolarsError) as error:
         print(error, file=sys.stderr)

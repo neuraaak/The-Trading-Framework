@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 
 from trading_framework.infrastructure.data.home import data_home
-from trading_framework.infrastructure.data.jforex import JForexTicks, load_lock
+from trading_framework.infrastructure.data.jforex import JForexTicks, load_lock, lock_of
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / "data" / "XAUUSD-ticks.lock"
 STORE = data_home() / "XAUUSD"
+LOCK = lock_of(STORE)
 DATA = ROOT / ".tmp" / "dukascopy"
 TOLERANCE = Decimal("0.001")  # Touhid-HZ rounds its mid prices to 3 decimals
 
