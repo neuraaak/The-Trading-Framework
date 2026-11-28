@@ -40,7 +40,7 @@ def skip_without_ticks(name):
         "ticks" in runner.EXPERIMENTS[name]
         and not runner.lock_of(runner.TICKS).exists()
     ):
-        pytest.skip("tick store missing, run `ttf ticks import`")
+        pytest.skip("tick store missing, run `ttf data import jforex`")
 
 
 # ///////////////////////////////////////////////////////////////

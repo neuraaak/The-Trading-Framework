@@ -45,7 +45,7 @@ A month weighs about 340 MB of CSV in 2025, a year about 4 GB. The import reads 
 From the repository root:
 
 ```shell
-uv run ttf ticks import
+uv run ttf data import jforex
 ```
 
 The import reads every export of `~/.the-trading-framework/jforex/` and prints the days it imported, and those already present and identical. It stores the days in `~/.the-trading-framework/XAUUSD/`:

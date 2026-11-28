@@ -1764,10 +1764,11 @@ wheels = [
 
 [[package]]
 name = "the-trading-framework"
-version = "0.13.0"
+version = "0.14.0"
 source = { editable = "." }
 dependencies = [
     { name = "polars" },
+    { name = "rich" },
     { name = "typer" },
 ]
 
@@ -1810,6 +1811,7 @@ requires-dist = [
     { name = "lightgbm", marker = "extra == 'ml'", specifier = ">=4.7.0" },
     { name = "numpy", marker = "extra == 'ml'", specifier = ">=2.0.0" },
     { name = "polars", specifier = ">=2.2.0" },
+    { name = "rich", specifier = ">=13.0.0" },
     { name = "typer", specifier = ">=0.29.0" },
 ]
 provides-extras = ["ml"]

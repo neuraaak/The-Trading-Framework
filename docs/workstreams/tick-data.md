@@ -21,7 +21,7 @@ In JForex 4, Tools > Historical Data Manager:
 | Separators         | Decimal point, `;` between columns                                             |
 | Range              | One month to one year, with three days of margin on each side, ending at 00:00 |
 
-The export header must read `Time (UTC);Ask;Bid;AskVolume;BidVolume`. A range ending at 23:59 leaves out the last minute of the day: on 2 January 2024, it dropped 20 ticks and the close. The files go into `~/.the-trading-framework/jforex/`, then `uv run ttf ticks import` imports them.
+The export header must read `Time (UTC);Ask;Bid;AskVolume;BidVolume`. A range ending at 23:59 leaves out the last minute of the day: on 2 January 2024, it dropped 20 ticks and the close. The files go into `~/.the-trading-framework/jforex/`, then `uv run ttf data import jforex` imports them.
 
 ## Import
 

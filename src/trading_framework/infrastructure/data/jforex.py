@@ -21,11 +21,13 @@ import hashlib
 import io
 import shutil
 from collections.abc import Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
+from typing import Any
 
 # Third-party
 import polars as pl
@@ -132,14 +134,14 @@ def export_days(path: Path) -> Iterator[tuple[date, pl.DataFrame]]:
 
 def digest(day_ticks: pl.DataFrame) -> str:
     """SHA-256 of the ticks as normalised text, whatever the export they come from."""
-    lines = day_ticks.select(
-        pl.concat_str(
-            pl.col("time").dt.strftime("%Y-%m-%dT%H:%M:%S%.3fZ"),
-            *(pl.col(column).cast(pl.String) for column in COLUMNS[1:]),
-            separator=";",
-        )
-    ).to_series()
-    return hashlib.sha256("".join(f"{line}\n" for line in lines).encode()).hexdigest()
+    line = pl.concat_str(
+        pl.col("time").dt.strftime("%Y-%m-%dT%H:%M:%S%.3fZ"),
+        *(pl.col(column).cast(pl.String) for column in COLUMNS[1:]),
+        separator=";",
+    )
+    # Joined by polars rather than a Python loop: the same text, much faster.
+    text = day_ticks.select(pl.concat_str(line, pl.lit("\n")).str.join("")).item()
+    return hashlib.sha256((text or "").encode()).hexdigest()
 
 
 def minute_bars(ticks: pl.DataFrame) -> pl.DataFrame:
@@ -257,6 +259,52 @@ def import_exports(
     return report
 
 
+def store_status(store: Path, lock: Path) -> dict[str, Any]:
+    """What the store holds, from its lock: period, sessions, gaps and size."""
+    pinned = load_lock(lock)
+    if not pinned:
+        return {"store": str(store), "days": 0}
+    first, last = min(pinned), max(pinned)
+    calendar = (first + timedelta(days=n) for n in range((last - first).days + 1))
+    return {
+        "store": str(store),
+        "first_day": first,
+        "last_day": last,
+        "days": len(pinned),
+        "sessions": sum(1 for n, _ in pinned.values() if n),
+        "closed_days": sum(1 for n, _ in pinned.values() if not n),
+        "missing_days": [day for day in calendar if day not in pinned],
+        "ticks": sum(n for n, _ in pinned.values()),
+        "size_bytes": sum(f.stat().st_size for f in store.rglob("*.parquet")),
+    }
+
+
+def verify_store(
+    store: Path, lock: Path, start: date | None = None, end: date | None = None
+) -> dict[date, str]:
+    """Stored tick days that no longer match their lock line, with the reason."""
+
+    def check(day: date, count: int, fingerprint: str) -> str | None:
+        path = _path(store, "ticks", day)
+        if not path.exists():
+            return "missing"
+        if (found := pl.read_parquet(path)).height != count:
+            return f"{found.height} ticks, {count} pinned"
+        return None if digest(found) == fingerprint else "fingerprint differs"
+
+    days = [
+        (day, count, fingerprint)
+        for day, (count, fingerprint) in sorted(load_lock(lock).items())
+        if count and not (start and day < start) and not (end and day > end)
+    ]
+    # Reading and hashing release the GIL: threads check several days at once.
+    with ThreadPoolExecutor() as pool:
+        reasons = list(pool.map(lambda args: check(*args), days))
+    return {
+        day: reason for (day, _, _), reason in zip(days, reasons, strict=True) if reason
+    }
+
+
 def _write_daily(store: Path, year: int, pinned: dict[date, tuple[int, str]]) -> None:
     days = sorted(day for day, (n, _) in pinned.items() if day.year == year and n)
     if days:
@@ -343,4 +391,6 @@ __all__ = [
     "import_exports",
     "lock_of",
     "minute_bars",
+    "store_status",
+    "verify_store",
 ]

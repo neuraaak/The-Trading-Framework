@@ -32,11 +32,29 @@ The framework distributes no market data. Each user collects them under their
 own licence:
 
 ```sh
-uv run poe data          # daily sources of the archived experiments, into .tmp/
-uv run ttf ticks import  # XAU/USD ticks exported from JForex, into ~/.the-trading-framework/
+uv run poe data                # daily sources of the archived experiments, into .tmp/
+uv run ttf data import jforex  # XAU/USD ticks exported from JForex, into ~/.the-trading-framework/
 ```
 
 See [Get the XAU/USD tick data from JForex](docs/guides/jforex-tick-data.md).
+
+## Command line
+
+`ttf` holds the commands of the framework's users; `ttf <command> --help`
+details each one. Only the BACKTEST mode exists for now.
+
+```sh
+ttf data import jforex  # fill the tick scope, then derive the M1 and daily bars
+ttf data status         # period, sessions, missing days and size of the store
+ttf data verify         # stored tick days against their fingerprints in the lock
+ttf strategies          # strategies and their default parameters
+ttf backtest mean-reversion -p window=50 -p entry=1.5 --from 2024-01-01 --to 2025-12-31
+```
+
+`ttf backtest` compares the strategy with buy-and-hold of one ounce, at the spread
+measured in the ticks by default. `--journal` adds every decision, with its
+indicators and the risk manager's refusals; `--json` prints machine-readable
+output.
 
 ## Documentation
 
