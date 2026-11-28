@@ -1,15 +1,27 @@
+# ///////////////////////////////////////////////////////////////
+# DATA/TOUHID - Daily XAU/USD exports by Touhid-HZ (Dukascopy quotes, mid prices, UTC)
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Daily XAU/USD exports by Touhid-HZ (Dukascopy quotes, mid prices, UTC)."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import csv
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+# Local
 from trading_framework.domain.market import Bar
 from trading_framework.infrastructure.data.sources import source_for
 
-__all__ = ["TouhidExport"]
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)
@@ -37,6 +49,11 @@ class TouhidExport:
         return bars
 
 
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
+
+
 def _bar(row: dict[str, str], start: date, end: date) -> Bar | None:
     day = date.fromisoformat(row["date"])
     if not start <= day <= end:
@@ -51,3 +68,10 @@ def _bar(row: dict[str, str], start: date, end: date) -> Bar | None:
     ):
         raise ValueError(f"Invalid candle on {day}")
     return Bar(day, open_, close)
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = ["TouhidExport"]

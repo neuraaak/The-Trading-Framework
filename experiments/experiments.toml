@@ -1,4 +1,7 @@
-# Archived experiments. Each one replays a script of this folder on the data
+# ///////////////////////////////////////////////////////////////
+# ARCHIVED EXPERIMENTS
+# ///////////////////////////////////////////////////////////////
+# Each one replays a script of this folder on the data
 # collected by `uv run poe data`; {data} is that folder and {archives} the
 # folder of the archived results. `uv run poe experiments` rewrites every
 # archive and its manifest; the replay tests check they still match.
@@ -26,14 +29,20 @@ workstream = "backtests-2024.md"
 [continuous-backtest-2025]
 archive = "continuous-backtest-2025.json"
 script = "backtest_2025.py"
-arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv", "{data}/XAUUSD_2025_daily_ohlcv.csv"]
+arguments = [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "{data}/XAUUSD_2025_daily_ohlcv.csv",
+]
 sources = ["touhid-2024", "touhid-2025"]
 workstream = "backtests-2025.md"
 
 [shifts-2025]
 archive = "shifts-2025.csv"
 script = "shifts_2025.py"
-arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv", "{data}/XAUUSD_2025_daily_ohlcv.csv"]
+arguments = [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "{data}/XAUUSD_2025_daily_ohlcv.csv",
+]
 sources = ["touhid-2024", "touhid-2025"]
 workstream = "shifts-2025.md"
 
@@ -47,7 +56,10 @@ workstream = "shifts-2020-2023.md"
 [cost-sensitivity]
 archive = "cost-sensitivity.csv"
 script = "cost_sensitivity.py"
-arguments = ["{data}/XAUUSD_2024_daily_ohlcv.csv", "{data}/XAUUSD_2025_daily_ohlcv.csv"]
+arguments = [
+    "{data}/XAUUSD_2024_daily_ohlcv.csv",
+    "{data}/XAUUSD_2025_daily_ohlcv.csv",
+]
 sources = ["touhid-2024", "touhid-2025"]
 workstream = "cfd-costs.md"
 

@@ -1,6 +1,10 @@
+# ///////////////////////////////////////////////////////////////
+# PRE-COMMIT CONFIGURATION
+# ///////////////////////////////////////////////////////////////
 # Mirrors the `poe check` gate (pyproject.toml). Setup: uv sync, then pre-commit install.
 # Local hooks run inside the project venv through `uv run --no-sync`. When a
 # hook modifies files, the commit aborts; stage the changes and commit again.
+
 repos:
   # Hygiene checks with no local equivalent.
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -14,7 +18,10 @@ repos:
 
   - repo: local
     hooks:
-      # File hygiene, through local scripts rather than pre-commit-hooks.
+      # ///////////////////////////////////////////////////////////////
+      # FILE HYGIENE
+      # Local scripts rather than pre-commit-hooks
+      # ///////////////////////////////////////////////////////////////
       - id: check-merge-conflict
         name: Check merge conflict markers
         language: system
@@ -33,6 +40,10 @@ repos:
         entry: uv run --no-sync python .scripts/dev/check_toml.py
         types: [toml]
 
+      # ///////////////////////////////////////////////////////////////
+      # RUFF - format then lint
+      # Config is read from pyproject.toml [tool.ruff]
+      # ///////////////////////////////////////////////////////////////
       - id: ruff-format
         name: Ruff format
         language: system
@@ -46,6 +57,9 @@ repos:
         entry: uv run --no-sync ruff check --fix --exit-non-zero-on-fix
         types: [python]
 
+      # ///////////////////////////////////////////////////////////////
+      # LOCAL HOOKS - ty, import-linter, version sync
+      # ///////////////////////////////////////////////////////////////
       - id: ty
         name: Ty type check
         language: system

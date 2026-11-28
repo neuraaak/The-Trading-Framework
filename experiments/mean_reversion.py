@@ -1,12 +1,23 @@
+# ///////////////////////////////////////////////////////////////
+# EXPERIMENTS/MEAN_REVERSION
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Walk-forward of mean reversion fitted on a grid, 2020 to 2025, against S1 to S8."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import argparse
 import json
 from decimal import Decimal
 from pathlib import Path
 
+# Experiments of this folder
 from walk_forward import FOLDS, SCENARIOS, SWITCH, criteria, summary
 
+# Local
 from trading_framework.application.backtest import replay
 from trading_framework.application.walk_forward import grid_selector, walk_forward
 from trading_framework.domain.metrics import exposure
@@ -16,6 +27,10 @@ from trading_framework.infrastructure.data.spliced import SplicedSource
 from trading_framework.infrastructure.data.touhid import TouhidExport
 from trading_framework.infrastructure.execution.simulated import SimulatedBroker
 
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
+
 GRID = [
     MeanReversion(window, Decimal(entry))
     for window in (10, 20, 50)
@@ -23,6 +38,11 @@ GRID = [
 ]
 WARMUP = 50  # the 51st training session is the first evaluated
 SELECT = grid_selector(GRID, SimulatedBroker(SCENARIOS["main"]), WARMUP)
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def described(strategy):
@@ -120,6 +140,10 @@ def main():
     }
     print(json.dumps(report, default=str, indent=2))
 
+
+# ///////////////////////////////////////////////////////////////
+# MAIN ENTRY POINT
+# ///////////////////////////////////////////////////////////////
 
 if __name__ == "__main__":
     main()

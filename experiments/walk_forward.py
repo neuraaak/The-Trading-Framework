@@ -1,5 +1,14 @@
+# ///////////////////////////////////////////////////////////////
+# EXPERIMENTS/WALK_FORWARD
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Walk-forward of the 20 moving average, 2020 to 2025, against pre-registered thresholds."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import argparse
 import hashlib
 import json
@@ -8,6 +17,7 @@ from decimal import Decimal
 from pathlib import Path
 from statistics import median
 
+# Local
 from trading_framework.application.backtest import CAPITAL
 from trading_framework.application.walk_forward import walk_forward, yearly_folds
 from trading_framework.domain.metrics import (
@@ -25,6 +35,10 @@ from trading_framework.infrastructure.execution.simulated import (
     SimulatedBroker,
 )
 
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
+
 SWITCH = date(2024, 1, 1)
 FOLDS = yearly_folds(2020, 2025)
 SCENARIOS = {
@@ -32,6 +46,11 @@ SCENARIOS = {
     "stress": CostModel(spread=Decimal("0.60"), annual_financing=Decimal("0.075")),
 }
 MA20 = MovingAverage(20)
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def summary(result):
@@ -159,6 +178,10 @@ def main():
     }
     print(json.dumps(report, default=str, indent=2))
 
+
+# ///////////////////////////////////////////////////////////////
+# MAIN ENTRY POINT
+# ///////////////////////////////////////////////////////////////
 
 if __name__ == "__main__":
     main()

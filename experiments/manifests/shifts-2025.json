@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/shifts-2025.md",
   "script": {
     "path": "experiments/shifts_2025.py",
-    "sha256": "70407df032679a09dbee4af6ce333a1b943076a6f7e6c934567514ce57275d3e"
+    "sha256": "b9abb470230eeb2dc2f003c5580b64a53658c8f18558a869682cfaa177c5b2fb"
   },
   "arguments": [
     "{data}/XAUUSD_2024_daily_ohlcv.csv",

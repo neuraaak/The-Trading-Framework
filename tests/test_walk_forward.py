@@ -1,11 +1,22 @@
+# ///////////////////////////////////////////////////////////////
+# TEST_WALK_FORWARD
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Walk-forward folds: no overlap, no look-ahead, one fold equals one backtest."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from datetime import date
 from decimal import Decimal as D
 
+# Third-party
 import pytest
 from fakes import FlatBroker, InMemoryBarSource, daily_bars
 
+# Local
 from trading_framework.application.backtest import run_backtest
 from trading_framework.application.walk_forward import (
     Fold,
@@ -15,6 +26,10 @@ from trading_framework.application.walk_forward import (
 )
 from trading_framework.domain.strategies import BuyAndHold, MovingAverage
 
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
+
 MA3 = MovingAverage(3)
 # 1 January 2024 to 30 March 2024: 90 calendar days, every one quoted.
 SOURCE = InMemoryBarSource(daily_bars([100 + (i * 7) % 11 for i in range(90)]))
@@ -22,6 +37,11 @@ FOLDS = [
     Fold(date(2024, 1, 1), date(2024, 2, 1), date(2024, 2, 29)),
     Fold(date(2024, 2, 1), date(2024, 3, 1), date(2024, 3, 30)),
 ]
+
+
+# ///////////////////////////////////////////////////////////////
+# TESTS
+# ///////////////////////////////////////////////////////////////
 
 
 def test_single_fold_equals_run_backtest():

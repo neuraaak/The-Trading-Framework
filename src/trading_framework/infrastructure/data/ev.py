@@ -1,5 +1,14 @@
+# ///////////////////////////////////////////////////////////////
+# DATA/EV
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Yearly D1 XAU/USD files by EV Trading Labs (Dukascopy quotes, bid and ask, UTC)."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import gzip
 import json
 from dataclasses import dataclass
@@ -7,10 +16,13 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+# Local
 from trading_framework.domain.market import Bar
 from trading_framework.infrastructure.data.sources import source_for
 
-__all__ = ["EvExport"]
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)
@@ -50,3 +62,10 @@ class EvExport:
                 f"Calendar incomplete, duplicated or out of order in {year}"
             )
         return bars
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = ["EvExport"]

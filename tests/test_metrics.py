@@ -1,12 +1,23 @@
+# ///////////////////////////////////////////////////////////////
+# TEST_METRICS
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Metrics recomputed from the journal: hand case and figures of the workstreams."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
 
+# Third-party
 import pytest
 from fakes import FlatBroker, daily_bars
 
+# Local
 from trading_framework.application.backtest import replay, run_backtest
 from trading_framework.domain.metrics import (
     exposure,
@@ -21,12 +32,21 @@ from trading_framework.infrastructure.data.ev import EvExport
 from trading_framework.infrastructure.data.touhid import TouhidExport
 from trading_framework.infrastructure.execution.simulated import SimulatedBroker
 
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
+
 DATA = Path(__file__).resolve().parents[1] / ".tmp" / "dukascopy"
 MA20, BROKER = MovingAverage(20), SimulatedBroker()
 local_data = pytest.mark.skipif(
     not (DATA / "XAUUSD_2025_daily_ohlcv.csv").exists(),
     reason="local data missing (.tmp/)",
 )
+
+
+# ///////////////////////////////////////////////////////////////
+# TESTS
+# ///////////////////////////////////////////////////////////////
 
 
 def test_round_trip_computed_by_hand():

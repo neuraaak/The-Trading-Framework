@@ -1,11 +1,25 @@
+# ///////////////////////////////////////////////////////////////
+# FAKES - In-memory fakes of the application ports
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """In-memory fakes of the application ports."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
+# Local
 from trading_framework.domain.market import Bar
 from trading_framework.domain.orders import Fill, Order, Timing
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def daily_bars(prices, first=date(2024, 1, 1)):
@@ -14,6 +28,11 @@ def daily_bars(prices, first=date(2024, 1, 1)):
         Bar(first + timedelta(days=i), Decimal(p), Decimal(p))
         for i, p in enumerate(prices)
     ]
+
+
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)

@@ -1,23 +1,34 @@
+# ///////////////////////////////////////////////////////////////
+# DOMAIN/STRATEGIES
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Deterministic strategies: a target position computed from closed sessions only."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from statistics import stdev
 
+# Local
 from trading_framework.domain.market import Bar
 from trading_framework.domain.orders import Quantity
 
-__all__ = [
-    "BuyAndHold",
-    "MeanReversion",
-    "MovingAverage",
-    "Strategy",
-    "moving_average",
-]
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 # Receives the sessions closed before the open to execute; the last one is the eve.
 type Strategy = Callable[[Sequence[Bar]], Quantity]
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def moving_average(history: Sequence[Bar], window: int) -> Decimal:
@@ -25,6 +36,11 @@ def moving_average(history: Sequence[Bar], window: int) -> Decimal:
     if len(history) < window:
         raise ValueError(f"{window} previous closes are required")
     return sum((bar.close for bar in history[-window:]), Decimal(0)) / window
+
+
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)
@@ -53,7 +69,9 @@ class BuyAndHold:
 
 @dataclass(frozen=True)
 class MeanReversion:
-    """One ounce from a close `entry` standard deviations below its moving average,
+    """Long one ounce while the close stays below its moving average.
+
+    One ounce from a close `entry` standard deviations below its moving average,
     until a close back at or above that average.
 
     The position is rebuilt from the closes alone: walking back from the eve, the
@@ -74,3 +92,16 @@ class MeanReversion:
             if closes[-1] <= mean - self.entry * stdev(closes):
                 return 1
         return 0
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = [
+    "BuyAndHold",
+    "MeanReversion",
+    "MovingAverage",
+    "Strategy",
+    "moving_average",
+]

@@ -1,9 +1,20 @@
+# ///////////////////////////////////////////////////////////////
+# TEST_COSTS
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from datetime import date
 from decimal import Decimal as D
 
+# Third-party
 import pytest
 from fakes import daily_bars
 
+# Local
 from trading_framework.application.backtest import replay
 from trading_framework.domain.metrics import financing, performance
 from trading_framework.domain.orders import Order, Timing
@@ -12,6 +23,10 @@ from trading_framework.infrastructure.execution.simulated import (
     CostModel,
     SimulatedBroker,
 )
+
+# ///////////////////////////////////////////////////////////////
+# TESTS
+# ///////////////////////////////////////////////////////////////
 
 
 def test_default_matches_the_archived_workstreams():

@@ -1,5 +1,14 @@
+# ///////////////////////////////////////////////////////////////
+# EXPERIMENTS/SHIFTS_2025
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Compare every admissible circular shift of the 2025 XAU/USD calendar."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import argparse
 import csv
 import sys
@@ -7,10 +16,15 @@ from datetime import date
 from itertools import groupby
 from pathlib import Path
 
+# Local
 from trading_framework.application.backtest import replay
 from trading_framework.domain.strategies import MovingAverage
 from trading_framework.infrastructure.data.touhid import TouhidExport
 from trading_framework.infrastructure.execution.simulated import SimulatedBroker
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def durations(targets):
@@ -78,6 +92,10 @@ def rotations(warmup, year):
             result["max_drawdown_pct"],
         )
 
+
+# ///////////////////////////////////////////////////////////////
+# MAIN ENTRY POINT
+# ///////////////////////////////////////////////////////////////
 
 if __name__ == "__main__":
     main()

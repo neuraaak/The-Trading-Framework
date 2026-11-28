@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/cfd-costs.md",
   "script": {
     "path": "experiments/cost_sensitivity.py",
-    "sha256": "44cc3b81a8664b682bb52e1580098c112a853d4c55ac64af5d5396cf77f4d5c3"
+    "sha256": "b27d60251ddcd2f435edced3df158db5e0f52a30bc55a628739e39f1cdfd2f32"
   },
   "arguments": [
     "{data}/XAUUSD_2024_daily_ohlcv.csv",

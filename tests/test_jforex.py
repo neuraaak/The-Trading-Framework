@@ -1,11 +1,22 @@
+# ///////////////////////////////////////////////////////////////
+# TEST_JFOREX
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """JForex tick exports: strict reading, complete days, lock and derived scopes."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
 
+# Third-party
 import pytest
 
+# Local
 from trading_framework.infrastructure.data.home import data_home
 from trading_framework.infrastructure.data.jforex import (
     HEADER,
@@ -14,6 +25,10 @@ from trading_framework.infrastructure.data.jforex import (
     export_days,
     import_exports,
 )
+
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 # Day 2 is framed by a tick on day 1 and one on day 3: only day 2 is complete.
 LINES = [
@@ -25,6 +40,11 @@ LINES = [
 ]
 
 
+# ///////////////////////////////////////////////////////////////
+# HELPERS
+# ///////////////////////////////////////////////////////////////
+
+
 def export(tmp_path, lines, name="export.csv", newline="\r\n"):
     path = tmp_path / name
     path.write_bytes(newline.join([HEADER, *lines, ""]).encode("ascii"))
@@ -33,6 +53,11 @@ def export(tmp_path, lines, name="export.csv", newline="\r\n"):
 
 def days_of(path):
     return {day: ticks.height for day, ticks in export_days(path)}
+
+
+# ///////////////////////////////////////////////////////////////
+# TESTS
+# ///////////////////////////////////////////////////////////////
 
 
 def test_reads_ticks_with_integer_prices(tmp_path):

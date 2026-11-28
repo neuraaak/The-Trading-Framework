@@ -1,5 +1,14 @@
+# ///////////////////////////////////////////////////////////////
+# EXPERIMENTS/RUNNER
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Replay the archived experiments, then rewrite each archive and its manifest."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import argparse
 import hashlib
 import json
@@ -10,8 +19,13 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+# Local
 from trading_framework import __version__
 from trading_framework.infrastructure.data.sources import SOURCES
+
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -20,6 +34,11 @@ ARCHIVES = ROOT / "docs" / "workstreams"
 EXPERIMENTS: dict[str, dict[str, Any]] = tomllib.loads(
     (HERE / "experiments.toml").read_text(encoding="utf-8")
 )
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def sha256(path: Path) -> str:
@@ -89,6 +108,10 @@ def main() -> None:
         path.write_text(text, encoding="utf-8", newline="\n")
         print(f"{name}: {archive.relative_to(ROOT).as_posix()}")
 
+
+# ///////////////////////////////////////////////////////////////
+# MAIN ENTRY POINT
+# ///////////////////////////////////////////////////////////////
 
 if __name__ == "__main__":
     main()

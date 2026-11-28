@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/mean-reversion.md",
   "script": {
     "path": "experiments/mean_reversion.py",
-    "sha256": "b3dd9176ac97778c2c86cff803602b53fd407c24be72367bd42853680b4277a3"
+    "sha256": "c2a039ef6b8e6dc87d6a427f916ff3511e0ded7eebe27c698c188faf52168d49"
   },
   "arguments": [
     "{data}"

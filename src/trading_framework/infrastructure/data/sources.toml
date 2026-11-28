@@ -1,4 +1,7 @@
-# Daily XAU/USD candle sources at UTC mid price.
+# ///////////////////////////////////////////////////////////////
+# DATA SOURCES
+# Daily XAU/USD candle sources at UTC mid price
+# ///////////////////////////////////////////////////////////////
 # The SHA-256 fingerprint pins the data version used by the archived workstreams.
 # Closures are the UTC dates without a session, Saturdays excepted.
 

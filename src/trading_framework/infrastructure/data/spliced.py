@@ -1,12 +1,24 @@
+# ///////////////////////////////////////////////////////////////
+# DATA/SPLICED - Two bar sources joined at a switch date, for histories spanning both
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Two bar sources joined at a switch date, for histories spanning both."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+# Local
 from trading_framework.application.ports import BarSource
 from trading_framework.domain.market import Bar
 
-__all__ = ["SplicedSource"]
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)
@@ -27,3 +39,10 @@ class SplicedSource:
         if end >= self.switch:
             bars += self.after.bars(max(start, self.switch), end)
         return bars
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = ["SplicedSource"]

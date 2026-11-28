@@ -1,25 +1,32 @@
+# ///////////////////////////////////////////////////////////////
+# DOMAIN/METRICS - Financial metrics recomputed from the backtest journal alone
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Financial metrics recomputed from the backtest journal alone."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from collections.abc import Iterator, Sequence
 from decimal import Decimal
 from itertools import pairwise
 from statistics import mean, stdev
 from typing import Any
 
-__all__ = [
-    "Journal",
-    "exposure",
-    "financing",
-    "performance",
-    "returns",
-    "risk_adjusted",
-    "trade_results",
-    "trade_statistics",
-]
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 type Journal = Sequence[dict[str, Any]]
 
 _TRADES = ("buy", "sell")
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def _executions(journal: Journal) -> Iterator[tuple[Any, list[tuple[Any, Decimal]]]]:
@@ -135,3 +142,19 @@ def trade_statistics(journal: Journal, capital: Decimal) -> dict[str, Any]:
         "profit_factor": factor,
         "expectancy_usd": sum(results, Decimal(0)) / n if n else None,
     }
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = [
+    "Journal",
+    "exposure",
+    "financing",
+    "performance",
+    "returns",
+    "risk_adjusted",
+    "trade_results",
+    "trade_statistics",
+]

@@ -1,3 +1,8 @@
+# ///////////////////////////////////////////////////////////////
+# DATA/JFOREX
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """XAU/USD tick exports of JForex: strict reading, complete UTC days, Parquet store.
 
 The exports are made by hand in JForex (Dukascopy), in UTC, with a decimal point
@@ -8,6 +13,10 @@ pinned in the store's lock file by its tick count and the SHA-256 of its
 normalised ticks.
 """
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 import hashlib
 import io
 import shutil
@@ -17,21 +26,15 @@ from datetime import date, timedelta
 from itertools import groupby
 from pathlib import Path
 
+# Third-party
 import polars as pl
 
+# Local
 from trading_framework.domain.market import Bar
 
-__all__ = [
-    "HEADER",
-    "DivergentDay",
-    "JForexTicks",
-    "daily_bars",
-    "digest",
-    "export_days",
-    "import_exports",
-    "lock_of",
-    "minute_bars",
-]
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 HEADER = "Time (UTC);Ask;Bid;AskVolume;BidVolume"
 COLUMNS = ["time", "ask", "bid", "ask_volume", "bid_volume"]
@@ -46,8 +49,18 @@ PATTERNS = {
 PRICE, VOLUME, MID = pl.Decimal(12, 3), pl.Decimal(16, 5), pl.Decimal(38, 4)
 
 
+# ///////////////////////////////////////////////////////////////
+# EXCEPTIONS
+# ///////////////////////////////////////////////////////////////
+
+
 class DivergentDay(ValueError):
     """An export holds a day whose ticks differ from the version pinned in the lock."""
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def _parse(lines: list[str], name: str, first: int) -> pl.DataFrame:
@@ -250,6 +263,11 @@ def _write_daily(store: Path, year: int, pinned: dict[date, tuple[int, str]]) ->
         _write(daily_bars(minutes), store / "daily" / f"{year}.parquet")
 
 
+# ///////////////////////////////////////////////////////////////
+# BAR SOURCE ADAPTER
+# ///////////////////////////////////////////////////////////////
+
+
 @dataclass(frozen=True)
 class JForexTicks:
     """The three scopes of the stored days; a day missing from the lock is an error."""
@@ -293,3 +311,20 @@ class JForexTicks:
             Bar(day, open_, close)
             for day, open_, close in daily.select("day", "open", "close").iter_rows()
         ]
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = [
+    "HEADER",
+    "DivergentDay",
+    "JForexTicks",
+    "daily_bars",
+    "digest",
+    "export_days",
+    "import_exports",
+    "lock_of",
+    "minute_bars",
+]

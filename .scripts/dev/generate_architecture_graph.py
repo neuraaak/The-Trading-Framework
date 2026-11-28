@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ///////////////////////////////////////////////////////////////
 # GENERATE_ARCHITECTURE_GRAPH - Import dependency graph for docs
+# Project: the-trading-framework
 # ///////////////////////////////////////////////////////////////
 
 """Generate architecture dependency graph for documentation.

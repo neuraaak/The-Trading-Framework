@@ -1,10 +1,20 @@
+# ///////////////////////////////////////////////////////////////
+# APPLICATION/BACKTEST
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Backtest use case: strategy, risk veto, then broker, session after session."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from collections.abc import Callable, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Any
 
+# Local
 from trading_framework.application.ports import BarSource, Broker
 from trading_framework.domain.market import Bar
 from trading_framework.domain.metrics import performance
@@ -13,11 +23,18 @@ from trading_framework.domain.portfolio import Portfolio
 from trading_framework.domain.risk import RiskManager
 from trading_framework.domain.strategies import Strategy
 
-__all__ = ["CAPITAL", "Context", "replay", "run_backtest"]
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 CAPITAL = Decimal("5000")
 
 type Context = Callable[[Sequence[Bar]], dict[str, Any]]
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def replay(
@@ -103,3 +120,10 @@ def run_backtest(
     return replay(
         bars, days.index(evaluation_start), strategy, broker, capital, risk, context
     )
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = ["CAPITAL", "Context", "replay", "run_backtest"]

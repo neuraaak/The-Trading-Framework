@@ -1,16 +1,33 @@
+# ///////////////////////////////////////////////////////////////
+# EXECUTION/SIMULATED
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Simulated broker: a fully funded spot gold CFD, filled at mid price plus costs."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+# Local
 from trading_framework.domain.market import Bar
 from trading_framework.domain.orders import Fill, Order, Quantity, Timing
 
-__all__ = ["SLIPPAGE", "SPREAD", "CostModel", "SimulatedBroker"]
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 SPREAD = Decimal("0.40")
 SLIPPAGE = Decimal("0.10")
+
+
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)
@@ -46,7 +63,17 @@ class SimulatedBroker:
         return Fill(mid + cost if order.quantity > 0 else mid - cost, cost)
 
     def carry(self, position: Quantity, bar: Bar, next_day: date) -> Decimal:
-        """shortcut: one night per calendar day, no broker triple night; replace with
-        the swap calendar of the chosen broker."""
+        """Financing of the position held from this session to the next one.
+
+        shortcut: one night per calendar day, no broker triple night; replace with
+        the swap calendar of the chosen broker.
+        """
         nights = (next_day - bar.day).days
         return position * bar.close * self.costs.annual_financing * nights / 365
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = ["SLIPPAGE", "SPREAD", "CostModel", "SimulatedBroker"]

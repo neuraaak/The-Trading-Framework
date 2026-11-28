@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/backtests-2025.md",
   "script": {
     "path": "experiments/backtest_2025.py",
-    "sha256": "7d233d24ef72b71d0ffe6fa39993d639977897822f9f509beee9a49b1d0de739"
+    "sha256": "3c9f956714b4e077cb00a074a4384ca026a7ae1bf5bffef7691e8350cac9acfe"
   },
   "arguments": [
     "{data}/XAUUSD_2024_daily_ohlcv.csv",

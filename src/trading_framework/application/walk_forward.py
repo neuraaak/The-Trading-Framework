@@ -1,5 +1,14 @@
+# ///////////////////////////////////////////////////////////////
+# APPLICATION/WALK_FORWARD
+# Project: the-trading-framework
+# ///////////////////////////////////////////////////////////////
+
 """Walk-forward use case: select on past sessions, then test on the next ones."""
 
+# ///////////////////////////////////////////////////////////////
+# IMPORTS
+# ///////////////////////////////////////////////////////////////
+# Standard library
 from bisect import bisect_left
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -7,6 +16,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+# Local
 from trading_framework.application.backtest import CAPITAL, Context, replay
 from trading_framework.application.ports import BarSource, Broker
 from trading_framework.domain.market import Bar
@@ -14,10 +24,17 @@ from trading_framework.domain.metrics import risk_adjusted, trade_statistics
 from trading_framework.domain.risk import RiskManager
 from trading_framework.domain.strategies import BuyAndHold, Strategy
 
-__all__ = ["Fold", "Selector", "grid_selector", "walk_forward", "yearly_folds"]
+# ///////////////////////////////////////////////////////////////
+# CONSTANTS
+# ///////////////////////////////////////////////////////////////
 
 # Receives the training sessions only and returns the strategy to test.
 type Selector = Callable[[Sequence[Bar]], Strategy]
+
+
+# ///////////////////////////////////////////////////////////////
+# CLASSES
+# ///////////////////////////////////////////////////////////////
 
 
 @dataclass(frozen=True)
@@ -27,6 +44,11 @@ class Fold:
     train_start: date
     test_start: date
     test_end: date
+
+
+# ///////////////////////////////////////////////////////////////
+# FUNCTIONS
+# ///////////////////////////////////////////////////////////////
 
 
 def yearly_folds(
@@ -95,3 +117,10 @@ def walk_forward(
         result = replay(bars, start, strategy, broker, capital, risk, context)
         results.append({"fold": fold, **result})
     return results
+
+
+# ///////////////////////////////////////////////////////////////
+# PUBLIC API
+# ///////////////////////////////////////////////////////////////
+
+__all__ = ["Fold", "Selector", "grid_selector", "walk_forward", "yearly_folds"]

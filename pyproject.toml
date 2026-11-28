@@ -1,6 +1,16 @@
+# /////////////////////////////////////////////////////////////////////
+# 🔨 BUILD SYSTEM
+# Defines the build backend and requirements
+# /////////////////////////////////////////////////////////////////////
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# /////////////////////////////////////////////////////////////////////
+# 📦 PROJECT METADATA
+# Package information, version, authors and licence
+# /////////////////////////////////////////////////////////////////////
 
 [project]
 name = "the-trading-framework"
@@ -11,19 +21,18 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
 authors = [{ name = "Neuraaak" }]
+
+# /////////////////////////////////////////////////////////////////////
+# 📚 DEPENDENCIES
+# Core production dependencies for runtime
+# /////////////////////////////////////////////////////////////////////
+
 dependencies = ["polars>=2.2.0", "typer>=0.29.0"]
 
-[project.scripts]
-ttf = "trading_framework.cli:app"
-
-[project.urls]
-Homepage = "https://github.com/neuraaak/the-trading-framework"
-Repository = "https://github.com/neuraaak/the-trading-framework"
-Issues = "https://github.com/neuraaak/the-trading-framework/issues"
-
-# The import name differs from the distribution name, so hatchling cannot infer it.
-[tool.hatch.build.targets.wheel]
-packages = ["src/trading_framework"]
+# /////////////////////////////////////////////////////////////////////
+# 🛠️ DEPENDENCY GROUPS
+# Development and docs tooling (PEP 735), never part of what a user installs
+# /////////////////////////////////////////////////////////////////////
 
 [dependency-groups]
 # Used alone by 04-docs, which syncs only this group.
@@ -50,7 +59,30 @@ dev = [
     "rich>=13.0.0",
 ]
 
-# Single definition of every command, reused by pre-commit and CI.
+# /////////////////////////////////////////////////////////////////////
+# 🔗 PROJECT URLS
+# Links to repository and issue tracker
+# /////////////////////////////////////////////////////////////////////
+
+[project.urls]
+Homepage = "https://github.com/neuraaak/the-trading-framework"
+Repository = "https://github.com/neuraaak/the-trading-framework"
+Issues = "https://github.com/neuraaak/the-trading-framework/issues"
+
+# /////////////////////////////////////////////////////////////////////
+# 🖥️ SCRIPTS
+# Entry points for command-line tools
+# /////////////////////////////////////////////////////////////////////
+
+[project.scripts]
+# User commands; development commands stay in the poe tasks below.
+ttf = "trading_framework.cli:app"
+
+# /////////////////////////////////////////////////////////////////////
+# 🏃 DEVELOPMENT TASKS
+# Single definition of every command, reused by pre-commit and CI
+# /////////////////////////////////////////////////////////////////////
+
 [tool.poe.executor]
 type = "uv"
 no-sync = true
@@ -101,6 +133,20 @@ sequence = ["lint-fix", "format"]
 help = "Run all local quality checks"
 sequence = ["format-check", "lint", "typecheck", "imports", "test-ci"]
 
+# /////////////////////////////////////////////////////////////////////
+# 📦 HATCHLING CONFIGURATION
+# Package discovery for the wheel
+# /////////////////////////////////////////////////////////////////////
+
+# The import name differs from the distribution name, so hatchling cannot infer it.
+[tool.hatch.build.targets.wheel]
+packages = ["src/trading_framework"]
+
+# /////////////////////////////////////////////////////////////////////
+# 🎨 CODE FORMATTING & LINTING TOOLS
+# Auto-formatting, import sorting and style checking
+# /////////////////////////////////////////////////////////////////////
+
 [tool.ruff]
 target-version = "py313"
 line-length = 88
@@ -117,12 +163,22 @@ ignore = ["E501", "B008"]
 [tool.ruff.lint.isort]
 known-first-party = ["trading_framework"]
 
+# /////////////////////////////////////////////////////////////////////
+# ✅ TYPE CHECKING TOOLS
+# Static type analysis of the package
+# /////////////////////////////////////////////////////////////////////
+
 [tool.ty.environment]
 python-version = "3.13"
 python-platform = "all"
 
 [tool.ty.src]
 include = ["src/trading_framework/**/*.py"]
+
+# /////////////////////////////////////////////////////////////////////
+# 🧭 IMPORT LINTER CONTRACTS
+# Layer dependency contracts enforced in CI
+# /////////////////////////////////////////////////////////////////////
 
 # Hexagonal dependency rule: always inward, infrastructure -> application -> domain.
 [tool.importlinter]
@@ -157,6 +213,11 @@ modules = [
     "trading_framework.infrastructure.data",
     "trading_framework.infrastructure.execution",
 ]
+
+# /////////////////////////////////////////////////////////////////////
+# 🧪 TESTING & COVERAGE TOOLS
+# Test discovery, markers and coverage reporting
+# /////////////////////////////////////////////////////////////////////
 
 [tool.pytest.ini_options]
 addopts = ["--strict-markers", "--strict-config", "--tb=short"]

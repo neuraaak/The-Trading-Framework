@@ -3,7 +3,7 @@
   "workstream": "docs/workstreams/walk-forward.md",
   "script": {
     "path": "experiments/walk_forward.py",
-    "sha256": "d8238f4f5daaa8b401f217c6a3142fc318d9ce2726d20c64b88a8f83658c3c83"
+    "sha256": "f92a7365a20dea55279518cc33edeb87decf7f29358c0429e21c5dbce0e896b0"
   },
   "arguments": [
     "{data}",

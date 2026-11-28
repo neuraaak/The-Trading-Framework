@@ -1,9 +1,31 @@
+# =============================================================================
+# ROOT GITIGNORE
+# =============================================================================
+
+# =============================================================================
+# PYTHON - BASE FILES
+# =============================================================================
+# Bytecode Python
 __pycache__/
 *.py[cod]
+
+# Virtual environments
 .venv/
+
+# =============================================================================
+# BUILD AND DISTRIBUTION
+# =============================================================================
 build/
 dist/
 *.egg-info/
+
+# Built documentation site
+site/
+
+# =============================================================================
+# CACHES AND TEMPORARY FILES
+# =============================================================================
+# Development tool caches
 .pytest_cache/
 .ruff_cache/
 .import_linter_cache/
@@ -11,14 +33,17 @@ dist/
 # Downloaded data and original framing document, kept out of the repository
 .tmp/
 
-# Coverage reports
+# =============================================================================
+# CODE QUALITY REPORTS
+# =============================================================================
+# Code coverage reports (pytest-cov, coverage)
 .coverage
 coverage.xml
 htmlcov/
 
-# Built documentation site
-site/
-
+# =============================================================================
+# LOCAL AGENT FILES
+# =============================================================================
 # Local agent instructions and reference cards
 /AGENTS.md
 /.agents/
