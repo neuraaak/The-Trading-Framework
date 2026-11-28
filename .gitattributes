@@ -1,0 +1,3 @@
+# Normalize every text file to LF, in the repository and in working copies,
+# whatever core.autocrlf says. Git detects binary files on its own.
+* text=auto eol=lf

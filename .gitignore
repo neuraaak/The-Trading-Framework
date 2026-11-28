@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Downloaded data and original framing document, kept out of the repository
+.tmp/
+
+# Workstream scripts tied to the temporary data, kept out of the repository
+scripts/
+
+# Coverage reports
+.coverage
+coverage.xml
+htmlcov/
+
+# Built documentation site
+site/

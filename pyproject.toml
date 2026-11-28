@@ -1,0 +1,122 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "the-trading-framework"
+version = "0.0.0"
+description = "Quantitative research framework, first implemented on XAU/USD."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+authors = [{ name = "Neuraaak" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/neuraaak/the-trading-framework"
+Repository = "https://github.com/neuraaak/the-trading-framework"
+Issues = "https://github.com/neuraaak/the-trading-framework/issues"
+
+# The import name differs from the distribution name, so hatchling cannot infer it.
+[tool.hatch.build.targets.wheel]
+packages = ["src/trading_framework"]
+
+[dependency-groups]
+# Used alone by 04-docs, which syncs only this group.
+docs = [
+    "poethepoet>=0.32",
+    "mkdocs>=1.6.0,<2.0.0",
+    "mkdocs-material>=9.5.0",
+    "mike>=2.0.0",
+    "pymdown-extensions>=10.7",
+]
+dev = [
+    { include-group = "docs" },
+    "poethepoet>=0.32",
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+    "ruff>=0.15.0",
+    "ty>=0.0.13",
+    "pre-commit>=3.0.0",
+    "pip-audit>=2.7.0",
+    "twine>=4.0.0",
+    # Architecture graph (.scripts/dev/generate_architecture_graph.py)
+    "grimp>=2.3.0",
+    "rich>=13.0.0",
+]
+
+# Single definition of every command, reused by pre-commit and CI.
+[tool.poe.executor]
+type = "uv"
+no-sync = true
+
+[tool.poe.tasks]
+format = { cmd = "ruff format .", help = "Format code with Ruff" }
+format-check = { cmd = "ruff format --check .", help = "Check formatting without modifying files" }
+lint = { cmd = "ruff check .", help = "Check code with Ruff" }
+lint-fix = { cmd = "ruff check --fix .", help = "Fix Ruff issues automatically" }
+typecheck = { cmd = "ty check --output-format=concise", help = "Check types with Ty" }
+security = { cmd = "pip-audit", help = "Audit installed dependencies for known vulnerabilities" }
+test = { cmd = "pytest", help = "Run the test suite" }
+# The coverage threshold lives here, not in [tool.coverage.report]: there it
+# would apply to every coverage run, not only to this gate.
+test-ci = { cmd = "pytest --cov --cov-fail-under=100", help = "Run the test suite with the coverage gate" }
+pre-commit = { cmd = "pre-commit run --all-files", help = "Run every pre-commit hook" }
+sync-version = { cmd = "python .scripts/dev/update_version.py", help = "Synchronize _version.py with pyproject.toml" }
+build = { cmd = "uv build", help = "Build the wheel and the sdist" }
+docs-build = { cmd = "mkdocs build --strict", help = "Build the documentation site" }
+docs = { cmd = "mkdocs serve", help = "Serve the documentation locally" }
+# Machine-readable version for CI: the single source the workflows read.
+read-version = '''python -c "import tomllib, pathlib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])"'''
+
+# grimp resolves the root package from the current directory, hence PYTHONPATH=src.
+[tool.poe.tasks.graph]
+help = "Generate the architecture graph"
+cmd = "python .scripts/dev/generate_architecture_graph.py"
+env = { PYTHONPATH = "src" }
+
+[tool.poe.tasks.fix]
+help = "Fix lint issues, then format the code"
+sequence = ["lint-fix", "format"]
+
+[tool.poe.tasks.check]
+help = "Run all local quality checks"
+sequence = ["format-check", "lint", "typecheck", "test-ci"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "S", "ARG", "PIE", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*" = ["S101", "S603"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["trading_framework"]
+
+[tool.ty.environment]
+python-version = "3.13"
+python-platform = "all"
+
+[tool.ty.src]
+include = ["src/trading_framework/**/*.py"]
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "--tb=short"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src/trading_framework"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+show_missing = true

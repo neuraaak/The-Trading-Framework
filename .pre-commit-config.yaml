@@ -1,0 +1,62 @@
+# Mirrors the `poe check` gate (pyproject.toml). Setup: uv sync, then pre-commit install.
+# Local hooks run inside the project venv through `uv run --no-sync`. When a
+# hook modifies files, the commit aborts; stage the changes and commit again.
+repos:
+  # Hygiene checks with no local equivalent.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: '\.md$'
+      - id: end-of-file-fixer
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+
+  - repo: local
+    hooks:
+      # File hygiene, through local scripts rather than pre-commit-hooks.
+      - id: check-merge-conflict
+        name: Check merge conflict markers
+        language: system
+        entry: uv run --no-sync python .scripts/dev/check_merge_conflict.py
+        types: [text]
+
+      - id: check-yaml
+        name: Check YAML syntax
+        language: system
+        entry: uv run --no-sync python .scripts/dev/check_yaml.py
+        types: [yaml]
+
+      - id: check-toml
+        name: Check TOML syntax
+        language: system
+        entry: uv run --no-sync python .scripts/dev/check_toml.py
+        types: [toml]
+
+      - id: ruff-format
+        name: Ruff format
+        language: system
+        entry: uv run --no-sync ruff format
+        types: [python]
+
+      # --exit-non-zero-on-fix: abort the commit so the fix can be reviewed.
+      - id: ruff-check
+        name: Ruff check
+        language: system
+        entry: uv run --no-sync ruff check --fix --exit-non-zero-on-fix
+        types: [python]
+
+      - id: ty
+        name: Ty type check
+        language: system
+        entry: uv run --no-sync ty check --output-format=concise
+        types: [python]
+        pass_filenames: false
+
+      # Only triggered when pyproject.toml is staged.
+      - id: sync-version
+        name: Sync _version.py from pyproject.toml
+        language: system
+        entry: uv run --no-sync python .scripts/dev/update_version.py
+        files: ^pyproject\.toml$
+        pass_filenames: false
