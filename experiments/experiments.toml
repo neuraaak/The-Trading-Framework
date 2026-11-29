@@ -136,3 +136,12 @@ sources = ["ev-2019"]
 ticks = [2020-01-01, 2025-12-31]
 seed = 20261128
 workstream = "lightgbm-direction.md"
+
+[hmm-regimes]
+archive = "hmm-regimes.json"
+script = "hmm_regimes.py"
+arguments = ["{data}", "{ticks}", "{archives}/measured-spread.json", "{seed}"]
+sources = ["ev-2019"]
+ticks = [2020-01-01, 2025-12-31]
+seed = 20261129
+workstream = "hmm-regimes.md"
