@@ -441,6 +441,30 @@ class JForexTicks:
         }
 
 
+@dataclass(frozen=True)
+class FourHourBars:
+    """Four-hour bars of a period, loaded once, with their measured spreads.
+
+    A bar belongs to the date of its session: one that opens on the evening
+    before a period starts belongs to it, so the load reaches a week beyond the
+    period on each side, within the store.
+    """
+
+    loaded: list[Bar]
+    spreads: dict[date, tuple[Decimal, Decimal]]
+
+    @classmethod
+    def load(cls, ticks: JForexTicks, start: date, end: date) -> "FourHourBars":
+        pinned = load_lock(ticks.lock)
+        margin = timedelta(days=7)
+        first, last = max(min(pinned), start - margin), min(max(pinned), end + margin)
+        bars, spreads = ticks.four_hour(first, last)
+        return cls([bar for bar in bars if start <= bar.day <= end], spreads)
+
+    def bars(self, start: date, end: date) -> list[Bar]:
+        return [bar for bar in self.loaded if start <= bar.day <= end]
+
+
 # ///////////////////////////////////////////////////////////////
 # PUBLIC API
 # ///////////////////////////////////////////////////////////////
@@ -448,6 +472,7 @@ class JForexTicks:
 __all__ = [
     "HEADER",
     "DivergentDay",
+    "FourHourBars",
     "JForexTicks",
     "daily_bars",
     "digest",

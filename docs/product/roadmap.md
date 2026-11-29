@@ -35,6 +35,7 @@ Goal: judge strategies and models against references, in chronological order, wi
 | 2.4 | [LightGBM direction model](../workstreams/lightgbm-direction.md): light machine learning; rejected                                                        | 0.13.0  |
 | 2.5 | [Hidden Markov regimes](../workstreams/hmm-regimes.md): regime identification; rejected                                                                   | 0.16.0  |
 | 2.6 | [Macroeconomic data](../workstreams/macro-data.md), in beta: 10-year real rate and ECB EUR/USD rate, read as of their publication, as global context only | 0.21.0  |
+| 2.7 | [Intraday strategies](../workstreams/intraday-strategies.md): moving average and mean reversion on four-hour bars, flat overnight; both rejected          | 0.22.0  |
 
 Planned:
 

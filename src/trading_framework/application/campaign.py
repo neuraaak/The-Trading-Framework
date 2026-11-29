@@ -32,6 +32,7 @@ from trading_framework.domain.metrics import (
     session_closes,
     trade_statistics,
 )
+from trading_framework.domain.risk import RiskManager
 from trading_framework.domain.strategies import BuyAndHold
 
 # ///////////////////////////////////////////////////////////////
@@ -70,13 +71,15 @@ def campaign(
     trainer: Broker | None = None,
     warmup: int = 0,
     capital: Decimal = CAPITAL,
+    risk: RiskManager = RiskManager(),
 ) -> list[dict[str, Any]]:
     """Each fold against buy-and-hold of one ounce and at equal exposure.
 
     With a `trainer`, the fitted strategy is also replayed on its own training
-    sessions from session `warmup`, for S8, at the trainer's costs.
+    sessions from session `warmup`, for S8, at the trainer's costs. The `risk`
+    rules apply to the strategy only; the references hold continuously.
     """
-    tested = walk_forward(source, folds, select, broker, capital)
+    tested = walk_forward(source, folds, select, broker, capital, risk)
     ounce = walk_forward(source, folds, lambda _: BuyAndHold(1), broker, capital)
     rows = []
     for fold, result, one in zip(folds, tested, ounce, strict=True):
@@ -95,7 +98,7 @@ def campaign(
         }
         if trainer is not None:
             years = max(round((fold.test_start - fold.train_start).days / 365.25), 1)
-            fitted = replay(training, warmup, strategy, trainer, capital)
+            fitted = replay(training, warmup, strategy, trainer, capital, risk)
             q = exposure(fitted["journal"])["mean_exposure"]
             same = replay(training, warmup, BuyAndHold(q), trainer, capital)
             gap = fitted["return_pct"] - same["return_pct"]

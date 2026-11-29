@@ -38,6 +38,7 @@ from trading_framework.application.campaign import (
     thresholds,
     verdict,
 )
+from trading_framework.application.ports import BarSource
 from trading_framework.application.walk_forward import grid_selector, yearly_folds
 from trading_framework.domain.metrics import (
     exposure,
@@ -51,6 +52,7 @@ from trading_framework.domain.risk import RiskManager
 from trading_framework.domain.strategies import BuyAndHold, MeanReversion, MovingAverage
 from trading_framework.infrastructure.data.home import data_home
 from trading_framework.infrastructure.data.jforex import (
+    FourHourBars,
     JForexTicks,
     import_exports,
     load_lock,
@@ -541,6 +543,8 @@ def walk_forward_command(
     slippage: SlippageOption = 0.10,
     financing_rate: FinancingOption = FINANCING,
     capital: CapitalOption = float(CAPITAL),
+    horizon: HorizonOption = "d1",
+    flat_overnight: FlatOvernightOption = False,
     store: StoreOption = None,
     as_json: JsonOption = False,
 ) -> None:
@@ -563,11 +567,20 @@ def walk_forward_command(
         )
     ticks = JForexTicks(store, lock_of(store))
     money = Decimal(str(capital))
-    costs, brokers = _brokers(ticks, first, last, spread, slippage, financing_rate)
+    source: BarSource = ticks
+    intraday = None
+    if horizon == "h4":
+        with console.status("Building the four-hour bars…"):
+            four_hour = FourHourBars.load(ticks, first, last)
+        source, intraday = four_hour, four_hour.spreads
+    costs, brokers = _brokers(
+        ticks, first, last, spread, slippage, financing_rate, intraday
+    )
+    risk = RiskManager(flat_overnight=flat_overnight)
     fitted = len(grid) > 1
     warmup = max(values.get("window", 0) for _, values in grid)
     if fitted:
-        select = grid_selector([c for c, _ in grid], brokers["main"], warmup)
+        select = grid_selector([c for c, _ in grid], brokers["main"], warmup, risk=risk)
     else:
         select = lambda _, chosen=grid[0][0]: chosen  # noqa: E731
     trainer = brokers["main"] if fitted else None
@@ -576,7 +589,7 @@ def walk_forward_command(
         for name, broker in brokers.items():
             with console.status(f"Replaying the folds at {name} costs…"):
                 runs[name] = campaign(
-                    ticks, folds, select, broker, trainer, warmup, money
+                    source, folds, select, broker, trainer, warmup, money, risk
                 )
     except (InvalidOperation, ValueError) as error:
         raise _fail(error) from error
@@ -590,6 +603,8 @@ def walk_forward_command(
             "grid": [values for _, values in grid],
             "folds": [vars(fold) for fold in folds],
             "costs": {"spread": spread, **vars(costs), "stress_factor": STRESS},
+            "horizon": horizon,
+            "flat_overnight": flat_overnight,
             "capital": money,
             "scenarios": {
                 name: {
@@ -614,7 +629,8 @@ def walk_forward_command(
         (
             "folds",
             f"{first_year} to {last_year}, each trained on the {train_years} "
-            f"year{plural} before it",
+            f"year{plural} before it, on {horizon} bars"
+            + (", flat overnight" if flat_overnight else ""),
         ),
         (
             "costs",

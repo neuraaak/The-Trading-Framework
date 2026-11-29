@@ -16,12 +16,15 @@ from decimal import Decimal as D
 import polars as pl
 
 # Local
-from fakes import FlatBroker
+from fakes import FlatBroker, InMemoryBarSource
 
 from trading_framework.application.backtest import replay
+from trading_framework.application.campaign import campaign
+from trading_framework.application.walk_forward import grid_selector, yearly_folds
 from trading_framework.domain.market import Bar, IntradayBar
 from trading_framework.domain.metrics import performance, session_closes
 from trading_framework.domain.risk import RiskManager
+from trading_framework.domain.strategies import BuyAndHold
 from trading_framework.infrastructure.data.jforex import MID, intraday_bars
 from trading_framework.infrastructure.execution.simulated import (
     CostModel,
@@ -68,6 +71,9 @@ def sessions(*closes_per_session, first=date(2024, 1, 1)):
             last = i == len(closes) - 1
             bars.append(IntradayBar(day, D(close), D(close), time, last))
     return bars
+
+
+FLAT = RiskManager(flat_overnight=True)
 
 
 def scripted(*targets):
@@ -220,3 +226,33 @@ def test_without_the_new_limits_nothing_changes():
     result = run(bars, scripted(1, 1, 1, 1), capital=D(200))
     assert all("risk" not in line for line in result["journal"])
     assert all("liquidation" not in line for line in result["journal"][:-1])
+
+
+# ///////////////////////////////////////////////////////////////
+# SELECTION AND CAMPAIGNS
+# ///////////////////////////////////////////////////////////////
+
+
+def test_the_selection_replays_its_training_under_the_risk_rules():
+    # Held through, buy-and-hold makes one trade; flat overnight, one a session.
+    bars = sessions([100, 101], [102, 101], [103, 104], [102, 105])
+    candidates = [BuyAndHold(1)]
+    held = grid_selector(candidates, FlatBroker(), 1, min_trades=3)
+    flat = grid_selector(candidates, FlatBroker(), 1, min_trades=3, risk=FLAT)
+    assert held(bars) == BuyAndHold(0)  # one trade: not eligible
+    assert flat(bars) == BuyAndHold(1)
+
+
+def test_a_campaign_applies_the_risk_rules_to_the_strategy_only():
+    days = [
+        sessions([100 + d, 101 + d], first=date(2023, 1, 1) + timedelta(days=d))
+        for d in range(0, 730, 1)
+    ]
+    source = InMemoryBarSource([bar for day in days for bar in day])
+    folds = yearly_folds(2024, 2024)
+    broker = SimulatedBroker(
+        CostModel(spread=D(0), slippage=D(0), annual_financing=D("0.05"))
+    )
+    [row] = campaign(source, folds, lambda _: BuyAndHold(1), broker, risk=FLAT)
+    assert row["strategy"]["financing_usd"] == 0
+    assert row["one_ounce"]["financing_usd"] > 0

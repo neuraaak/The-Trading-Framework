@@ -177,3 +177,11 @@ arguments = ["{data}", "{ticks}"]
 sources = ["fred-dfii10", "ecb-eurusd"]
 ticks = [2020-01-01, 2025-12-31]
 workstream = "macro-data.md"
+
+[intraday-strategies]
+archive = "intraday-strategies.json"
+script = "intraday_strategies.py"
+arguments = ["{ticks}"]
+sources = []
+ticks = [2020-01-01, 2025-12-31]
+workstream = "intraday-strategies.md"

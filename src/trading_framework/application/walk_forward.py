@@ -71,17 +71,20 @@ def grid_selector(
     warmup: int,
     min_trades: int = 3,
     capital: Decimal = CAPITAL,
+    risk: RiskManager = RiskManager(),
 ) -> Selector:
     """Pick the candidate with the best training Sharpe, from session `warmup` on.
 
     Candidates with fewer than `min_trades` trades or no Sharpe are left out; a
-    tie keeps the first. Without any eligible candidate, the fold stays flat.
+    tie keeps the first. Without any eligible candidate, the fold stays flat. The
+    training replays apply the `risk` rules, as the test does.
     """
 
     def select(training: Sequence[Bar]) -> Strategy:
         best, best_sharpe = BuyAndHold(0), None
         for candidate in candidates:
-            journal = replay(training, warmup, candidate, broker, capital)["journal"]
+            result = replay(training, warmup, candidate, broker, capital, risk)
+            journal = result["journal"]
             if trade_statistics(journal, capital)["trades"] < min_trades:
                 continue
             sharpe = risk_adjusted(journal, capital, len(session_closes(journal)))[

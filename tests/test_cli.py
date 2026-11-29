@@ -286,3 +286,34 @@ def test_backtest_on_four_hour_bars_holds_nothing_overnight(monkeypatch, tmp_pat
     closes = [line for line in report["journal"] if line["session_close"]]
     assert all(float(line["position"]) == 0 for line in closes)
     assert float(report["strategy_metrics"]["financing_usd"]) == 0
+
+
+@pytest.fixture(scope="module")
+def two_years_with_pause(tmp_path_factory):
+    """`--store` of 2023 and 2024 with a daily pause, so that each day ends a session."""
+    folder = tmp_path_factory.mktemp("two-years-pause")
+    times = ("00:00:00.500", "21:59:00.000", "23:00:00.000")
+    export(folder / "jforex", date(2023, 1, 1), date(2024, 12, 31), times)
+    store = folder / "XAUUSD"
+    imported = ["data", "import", "jforex", "--exports", str(folder / "jforex")]
+    assert runner.invoke(app, [*imported, "--store", str(store)]).exit_code == 0
+    return ["--store", str(store)]
+
+
+def test_walk_forward_on_four_hour_bars_flat_overnight(two_years_with_pause):
+    arguments = ["walk-forward", "mean-reversion", "-p", "window=3,5", "-p", "entry=1"]
+    years = ["--from-year", "2024", "--to-year", "2024", *two_years_with_pause]
+    options = ["--horizon", "h4", "--flat-overnight", "--json"]
+    result = runner.invoke(app, [*arguments, *years, *options])
+    report = json.loads(result.output)
+    assert report["horizon"] == "h4"
+    assert report["flat_overnight"] is True
+    [fold] = report["scenarios"]["main"]["folds"]
+    assert float(fold["strategy"]["financing_usd"]) == 0  # nothing held overnight
+    assert float(fold["one_ounce"]["financing_usd"]) > 0  # the reference holds on
+    assert (
+        "flat overnight"
+        in runner.invoke(
+            app, [*arguments, *years, "--horizon", "h4", "--flat-overnight"]
+        ).output
+    )

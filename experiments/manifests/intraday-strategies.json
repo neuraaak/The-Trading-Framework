@@ -1,0 +1,28 @@
+{
+  "experiment": "intraday-strategies",
+  "workstream": "docs/workstreams/intraday-strategies.md",
+  "script": {
+    "path": "experiments/intraday_strategies.py",
+    "sha256": "80ece6ac10645374170d2e8677d47bacd76a9e5335f2abe05a0fef61b565a12a"
+  },
+  "arguments": [
+    "{ticks}"
+  ],
+  "data": {},
+  "ticks": {
+    "from": "2020-01-01",
+    "to": "2025-12-31",
+    "days": 2192,
+    "lock_sha256": "288b7707af932099ecccfae6df024cef3ff081f91f7248744d3b8da8173f10e9"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/intraday-strategies.json",
+    "sha256": "966c21b22702a0a2e4cc7c2c37c11c1284533349dd3267fc115afff4612d954a"
+  },
+  "recorded_with": {
+    "framework_version": "0.22.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "d6bf42c8f6db3558f0d13b407a732274396001f46bf20144bf82ef40459768f2"
+  }
+}

@@ -6,19 +6,19 @@ A strategy or a model moves towards real capital only through successive stages,
 
 ## Validation chain
 
-| Stage                 | Goal                                 | Status                                                                                                                                                            |
-| --------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Research              | State the hypothesis                 | In use: each workstream opens with its hypothesis                                                                                                                 |
-| Backtesting           | Historical simulation with costs     | Delivered                                                                                                                                                         |
-| Out-of-sample testing | Validation on unseen data            | Delivered: test years never seen in training                                                                                                                      |
-| Walk-forward testing  | Progressive chronological validation | Delivered: yearly folds from 2020 to 2025, [thresholds S1 to S8](../workstreams/walk-forward.md#acceptance-thresholds)                                            |
-| Stress testing        | Adverse conditions                   | Delivered: stress costs in every walk-forward; parameter stability, concentration and a one-session delay in the [robustness tests](../workstreams/robustness.md) |
-| Monte-Carlo           | Robustness and uncertainty           | Delivered: random timing of the same trades                                                                                                                       |
-| Paper trading         | Real-time simulation                 | Planned                                                                                                                                                           |
-| Shadow trading        | Observing decisions                  | Planned                                                                                                                                                           |
-| Demo trading          | Validating the execution chain       | Planned                                                                                                                                                           |
-| Audit                 | Overall assessment of the results    | Planned                                                                                                                                                           |
-| Live trading          | Possible real, controlled operation  | Absent                                                                                                                                                            |
+| Stage                 | Goal                                 | Status                                                                                                                                                               |
+| --------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Research              | State the hypothesis                 | In use: each workstream opens with its hypothesis                                                                                                                    |
+| Backtesting           | Historical simulation with costs     | Delivered                                                                                                                                                            |
+| Out-of-sample testing | Validation on unseen data            | Delivered: test years never seen in training                                                                                                                         |
+| Walk-forward testing  | Progressive chronological validation | Delivered: yearly folds from 2020 to 2025 on daily bars, 2021 to 2025 on four-hour bars, [thresholds S1 to S8](../workstreams/walk-forward.md#acceptance-thresholds) |
+| Stress testing        | Adverse conditions                   | Delivered: stress costs in every walk-forward; parameter stability, concentration and a one-session delay in the [robustness tests](../workstreams/robustness.md)    |
+| Monte-Carlo           | Robustness and uncertainty           | Delivered: random timing of the same trades                                                                                                                          |
+| Paper trading         | Real-time simulation                 | Planned                                                                                                                                                              |
+| Shadow trading        | Observing decisions                  | Planned                                                                                                                                                              |
+| Demo trading          | Validating the execution chain       | Planned                                                                                                                                                              |
+| Audit                 | Overall assessment of the results    | Planned                                                                                                                                                              |
+| Live trading          | Possible real, controlled operation  | Absent                                                                                                                                                               |
 
 Simulations count fees, spreads, slippage and financing. Liquidity and execution constraints come with the broker connectors. Every candidate is compared with buy-and-hold of one ounce and with buy-and-hold at the same mean exposure, so that a lead cannot come from exposure alone.
 
