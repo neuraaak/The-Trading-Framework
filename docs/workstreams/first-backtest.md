@@ -25,7 +25,7 @@ A single round trip per portfolio makes it possible to check the computation and
 
 ### Initial scope
 
-Phase 1 plans an internal simulator, a deterministic strategy and an independent risk manager. The run takes place on historical data, in fictitious dollars. The choice of the tradable product remains open. [Markets and strategies](../framing/markets-strategies.md) · [Roadmap](../framing/roadmap.md)
+Phase 1 plans an internal simulator, a deterministic strategy and an independent risk manager. The run takes place on historical data, in fictitious dollars. The choice of the tradable product remains open. [Market and scope](../product/scope.md) · [Roadmap](../product/roadmap.md)
 
 ## Proposed protocol
 
@@ -43,7 +43,7 @@ Phase 1 plans an internal simulator, a deterministic strategy and an independent
 1. **Check the engine on a hand-computable case.** With 19 closes at 100 USD then one at 120, the mean is 101 and the target turns to one ounce. If the next open is 110 and the control case has zero costs, a 150 USD portfolio must obtain one ounce and keep 40 USD. With 105 USD, the same order must be refused and the balance stay at 105 USD.
 2. **Hold out the end of the history.** Propose the oldest 70 % of sessions for tuning and the last 30 % for evaluation. Earlier closes may initialise the average at the boundary. Start both portfolios afresh and use, for the first open, only the signal available on the eve.
 3. **Compare the portfolios.** Report the net return on initial capital, its gap with the reference, the max drawdown on daily closing values, the number of round trips and the cumulated costs. The better-return hypothesis holds over this period if the net gap is strictly positive. Drawdown and number of trades give the context of this result.
-4. **Check reproducibility.** Archive the data version, the dates, the parameters and the decision journal. A second run must reproduce the orders, balances and metrics, including when the strategy loses money. [Validation and performance](../framing/validation.md)
+4. **Check reproducibility.** Archive the data version, the dates, the parameters and the decision journal. A second run must reproduce the orders, balances and metrics, including when the strategy loses money. [Validation](../product/validation.md)
 
 ## To confirm before coding
 

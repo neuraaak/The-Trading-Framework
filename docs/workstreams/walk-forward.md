@@ -2,7 +2,7 @@
 
 Previous in the foundations · [Framework foundations](foundations.md)
 
-This workstream adds walk-forward testing (framing §16) to the framework and applies it first to the two deterministic references: the 20 moving average and buy-and-hold. The protocol and the acceptance thresholds below were fixed on 28 November 2026, before any computation on real data.
+This workstream adds walk-forward testing ([validation chain](../product/validation.md#validation-chain)) to the framework and applies it first to the two deterministic references: the 20 moving average and buy-and-hold. The protocol and the acceptance thresholds below were fixed on 28 November 2026, before any computation on real data.
 
 ## Protocol
 
@@ -77,4 +77,4 @@ The strategy leads the equal-exposure reference in the flat or falling years 202
 
 Each fold starts flat and liquidates at its last close. It thus pays one round trip a year more than a continuous backtest: for one ounce, 0.60 USD out of 5,000, or 0.01 point.
 
-The metrics of framing §17 were added to every fold afterwards, without changing a threshold or a verdict: [Performance metrics](metrics.md).
+The [performance measures](../product/validation.md#performance-measures) were added to every fold afterwards, without changing a threshold or a verdict: [Performance metrics](metrics.md).

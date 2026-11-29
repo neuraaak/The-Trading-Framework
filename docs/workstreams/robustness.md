@@ -2,7 +2,7 @@
 
 Previous in the foundations · [Measured spread](measured-spread.md)
 
-[Mean reversion](mean-reversion.md) passed its walk-forward thresholds, but barely: S8 at 0.502 against 0.5, 27 round trips in six years, and most of the lead in 2024. The [measured spread](measured-spread.md) left that verdict unchanged. This workstream applies the robustness tests of framing §16 to decide whether mean reversion stays a candidate. The protocol and the thresholds below were fixed on 28 November 2026, before any computation on real data.
+[Mean reversion](mean-reversion.md) passed its walk-forward thresholds, but barely: S8 at 0.502 against 0.5, 27 round trips in six years, and most of the lead in 2024. The [measured spread](measured-spread.md) left that verdict unchanged. This workstream applies the robustness tests of the [validation chain](../product/validation.md#validation-chain) to decide whether mean reversion stays a candidate. The protocol and the thresholds below were fixed on 28 November 2026, before any computation on real data.
 
 ## Protocol
 

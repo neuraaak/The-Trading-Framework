@@ -83,7 +83,7 @@ def replay(name: str) -> str:
 
 
 def manifest(name: str) -> dict[str, Any]:
-    """What reproduces the experiment (framing §19), and the context it ran in.
+    """What reproduces the experiment (docs/product/validation.md), and the context it ran in.
 
     The script pins the strategy, its parameters, the periods and the costs; the
     seed stays empty for a deterministic experiment.

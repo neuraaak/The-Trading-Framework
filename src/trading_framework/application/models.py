@@ -6,7 +6,7 @@
 """Strategies driven by a classifier fitted on the training sessions only.
 
 The model gives a probability to the strategy, which decides the position; it
-never reaches the broker (framing §7).
+never reaches the broker (docs/product/strategies-models.md).
 """
 
 # ///////////////////////////////////////////////////////////////

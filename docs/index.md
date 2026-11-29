@@ -3,7 +3,8 @@
 Quantitative research framework, first implemented on XAU/USD.
 
 The project is built phase by phase and stays below 1.0 until the first
-complete version.
+complete version. The [product documentation](product/index.md) gives its
+vision, principles, architecture and roadmap.
 
 ## Trading fundamentals
 

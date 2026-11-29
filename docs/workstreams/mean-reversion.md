@@ -34,12 +34,12 @@ The training gap compares the selected candidate with buy-and-hold at its own tr
 
 Decided in advance:
 
-- **Pass**: the strategy becomes a candidate for the paper and shadow phases (framing §16), never directly for live trading.
+- **Pass**: the strategy becomes a candidate for the paper and shadow phases ([validation chain](../product/validation.md#validation-chain)), never directly for live trading.
 - **Fail**: the family is archived as rejected. It is reopened only for a new hypothesis, not for a new grid.
 
 ## Results
 
-**Verdict: pass, by a narrow margin.** The strategy meets S1 to S8 with the main costs, and S1 to S3 with the stress costs. As decided above, it becomes a candidate for the paper and shadow phases. The margins below call for the stress and Monte-Carlo tests of framing §16 before that step. Full output: [mean-reversion.json](mean-reversion.json).
+**Verdict: pass, by a narrow margin.** The strategy meets S1 to S8 with the main costs, and S1 to S3 with the stress costs. As decided above, it becomes a candidate for the paper and shadow phases. The margins below call for the stress and Monte-Carlo tests of the [validation chain](../product/validation.md#validation-chain) before that step. Full output: [mean-reversion.json](mean-reversion.json).
 
 Main costs, returns in % and gaps in points:
 

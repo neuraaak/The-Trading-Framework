@@ -1,0 +1,95 @@
+# Roadmap
+
+[Product](index.md)
+
+The roadmap has seven phases. Phases may overlap: a later phase can start before an earlier one ends, when a delivery needs it. Each delivery carries a number x.y, with x the phase and y its rank among the deliveries of that phase. A planned item gets its number when it is delivered.
+
+## Phase 1: foundations
+
+Goal: simulate a strategy honestly, from the market data to the net result after costs.
+
+| #   | Delivery                                                                                                                                                                                                                                                 | Version |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1.1 | [Framework foundations](../workstreams/foundations.md): hexagonal layers, simulator, risk manager veto, 20 moving average and buy-and-hold, [first backtests](../workstreams/first-backtest.md), [gold CFD cost assumption](../workstreams/cfd-costs.md) | 0.1.0   |
+| 1.2 | [Performance metrics](../workstreams/metrics.md): Sharpe, Sortino, win rate, profit factor, expectancy                                                                                                                                                   | 0.3.0   |
+| 1.3 | [Mean reversion](../workstreams/mean-reversion.md), a second deterministic family                                                                                                                                                                        | 0.5.0   |
+| 1.4 | [Tick data import](../workstreams/tick-data.md) from JForex exports                                                                                                                                                                                      | 0.6.0   |
+| 1.5 | [Local data folder and yearly tick import](../guides/jforex-tick-data.md)                                                                                                                                                                                | 0.7.0   |
+| 1.6 | Local tick lock and the 2020–2025 tick store                                                                                                                                                                                                             | 0.8.0   |
+| 1.7 | [Walk-forward replay on tick data](../workstreams/tick-replay.md): the tick store becomes the source                                                                                                                                                     | 0.10.0  |
+| 1.8 | [Measured spread](../workstreams/measured-spread.md): the spread of the fill minute becomes the default cost                                                                                                                                             | 0.11.0  |
+
+Planned:
+
+- **Instrument and horizons:** decide between CFD, future or spot exposure, which sets the costs and the financing. Confirm the horizons studied.
+- **Complete risk manager:** position sizing, stop-loss and take-profit, daily loss limit, drawdown and volatility control, kill switch; see [risk](risk.md).
+
+## Phase 2: quantitative research
+
+Goal: judge strategies and models against references, in chronological order, with thresholds fixed in advance and reproducible results.
+
+| #   | Delivery                                                                                                                                  | Version |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 2.1 | [Walk-forward validation](../workstreams/walk-forward.md): yearly folds 2020–2025, thresholds S1 to S8; the 20 moving average is rejected | 0.2.0   |
+| 2.2 | [Experiment tracking](../workstreams/experiments.md): manifests, fingerprints, replays checked by the tests                               | 0.4.0   |
+| 2.3 | [Robustness tests](../workstreams/robustness.md): parameter stability, concentration, delay, random timing; mean reversion is rejected    | 0.12.0  |
+| 2.4 | [LightGBM direction model](../workstreams/lightgbm-direction.md): light machine learning; rejected                                        | 0.13.0  |
+| 2.5 | [Hidden Markov regimes](../workstreams/hmm-regimes.md): regime identification; rejected                                                   | 0.16.0  |
+
+Planned:
+
+- **Data beyond price:** add sources of the [scope](scope.md#data), such as DXY and real rates, as variables of the existing models. Every result so far uses XAU/USD prices alone.
+- **Strategy optimisation:** Bayesian search of parameters inside the training folds.
+
+## Phase 3: advanced models
+
+Planned:
+
+- Pretrained time series models: Chronos, TimesFM.
+- Fine-tuning and LoRA.
+- Remote training.
+- Local and remote inference.
+- Fundamental analysis, and optional natural language processing.
+- Model Workbench.
+
+## Phase 4: user ecosystem
+
+| #   | Delivery                                                                                                     | Version |
+| --- | ------------------------------------------------------------------------------------------------------------ | ------- |
+| 4.1 | `ttf` command line                                                                                           | 0.9.0   |
+| 4.2 | Command line for data and backtests: `ttf data import`, `status`, `verify`, `ttf strategies`, `ttf backtest` | 0.14.0  |
+| 4.3 | `ttf walk-forward`                                                                                           | 0.15.0  |
+
+The command line came early, to run the research of phases 1 and 2 without scripts.
+
+Planned:
+
+- Strategy Workbench.
+- Python SDK and plugin system.
+- REST API.
+- Graphical interface.
+- Decision Inspector.
+- Import and export of configurations: Strategy Packs and Model Packs.
+
+## Phase 5: broker integration
+
+Planned:
+
+- Broker connectors.
+- Real-time data.
+- Paper and shadow trading.
+- Execution on demonstration accounts.
+- Interruptions, reconciliation and degraded operation.
+
+## Phase 6: extended validation
+
+Planned:
+
+- Prolonged validation in simulation, including stress testing in real time.
+- Champion and Challenger comparison.
+- Financial and technical audit.
+- Criteria that would authorise the LIVE mode.
+
+## Phase 7: possible operation
+
+Only after an explicit validation: progressive trials with limited capital and reinforced safety mechanisms.

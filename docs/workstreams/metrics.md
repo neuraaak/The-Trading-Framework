@@ -2,7 +2,7 @@
 
 Previous in the foundations · [Walk-forward validation](walk-forward.md)
 
-This workstream adds the financial metrics of framing §17 that the framework did not compute yet: Sharpe and Sortino ratios, win rate, profit factor and expectancy. Like the earlier ones, they are recomputed from the backtest journal and the initial capital alone, in `trading_framework.domain.metrics`. They describe a result; the walk-forward thresholds fixed beforehand still decide the verdict.
+This workstream adds the financial [performance measures](../product/validation.md#performance-measures) that the framework did not compute yet: Sharpe and Sortino ratios, win rate, profit factor and expectancy. Like the earlier ones, they are recomputed from the backtest journal and the initial capital alone, in `trading_framework.domain.metrics`. They describe a result; the walk-forward thresholds fixed beforehand still decide the verdict.
 
 ## Definitions
 

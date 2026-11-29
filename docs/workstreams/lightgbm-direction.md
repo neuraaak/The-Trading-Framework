@@ -2,7 +2,7 @@
 
 Previous in the foundations · [Robustness of mean reversion](robustness.md)
 
-This workstream opens phase 2 of the roadmap, light machine learning (framing §6 and §7, level 1). A LightGBM classifier estimates the probability that the gold price rises from one open to the next, and a strategy holds one ounce when that probability exceeds one half. The two deterministic families, the [20 moving average](walk-forward.md) and [mean reversion](mean-reversion.md), are its references. The protocol, the model, its variables and the thresholds below were fixed on 28 November 2026, before any computation on real data. No hyperparameter changes after the first computation.
+This workstream brings the first model of phase 2 of the [roadmap](../product/roadmap.md#phase-2-quantitative-research), light machine learning ([technology levels](../product/strategies-models.md#technology-levels), level 1). A LightGBM classifier estimates the probability that the gold price rises from one open to the next, and a strategy holds one ounce when that probability exceeds one half. The two deterministic families, the [20 moving average](walk-forward.md) and [mean reversion](mean-reversion.md), are its references. The protocol, the model, its variables and the thresholds below were fixed on 28 November 2026, before any computation on real data. No hyperparameter changes after the first computation.
 
 ## Model
 
@@ -14,7 +14,7 @@ This workstream opens phase 2 of the roadmap, light machine learning (framing §
 | Decision   | One ounce when the predicted probability exceeds 0.5, otherwise none                                                                                                                                                                                                                                            |
 | Training   | Expanding: every session from 1 January 2019 to the eve of the test fold, from the first session with all its variables; refitted once per fold                                                                                                                                                                 |
 
-The variables use the closed sessions only, and a training row needs the next open, so no row reads the test fold. The classifier is an optional dependency, `the-trading-framework[ml]`: the algorithmic engine runs without it (framing §6).
+The variables use the closed sessions only, and a training row needs the next open, so no row reads the test fold. The classifier is an optional dependency, `the-trading-framework[ml]`: the algorithmic engine runs without it ([technology levels](../product/strategies-models.md#technology-levels)).
 
 ## Protocol
 
@@ -66,5 +66,5 @@ Main costs, by fold:
 
 - **The model learns its training sessions, not the market.** In sample, it leads its reference by 17 to 125 points; out of sample, by −1.44 points a year on average. The in-sample gap covers every training year, so S8 compares several years with one. Spread over its training years, it still exceeds 15 points a year, against a negative mean in test: the conclusion holds either way.
 - **It trades often and pays for it.** About 60 round trips a year, against 4 or 5 for mean reversion, cost 30 to 70 USD a fold. Holding about 55 % of the sessions, it misses most of the 2025 rise, which drives the −8.22 points of that year.
-- **The daily direction of gold is hard to predict from its own prices.** Twelve price variables and about 300 new sessions a year give a tree ensemble little to learn. The result says nothing yet about regimes, volatility or other targets of framing §7, nor about richer data such as the minute bars.
+- **The daily direction of gold is hard to predict from its own prices.** Twelve price variables and about 300 new sessions a year give a tree ensemble little to learn. The result says nothing yet about regimes, volatility or other targets of the [candidate models](../product/strategies-models.md#candidate-models), nor about richer data such as the minute bars.
 - **Decision applied:** the model is not a candidate. No hyperparameter was changed after the first computation. The infrastructure stays: the variables, the classifier port, the model strategy and the LightGBM adapter behind the `[ml]` extra serve the next models.

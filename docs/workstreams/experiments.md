@@ -2,7 +2,7 @@
 
 Previous in the foundations · [Performance metrics](metrics.md)
 
-Every archived experiment now replays from the repository and the collected data alone (framing §19). Until this workstream, the scripts of the workstreams stayed on one machine, so a fresh clone could not reproduce any archive.
+Every archived experiment now replays from the repository and the collected data alone ([reproducibility](../product/validation.md#reproducibility)). Until this workstream, the scripts of the workstreams stayed on one machine, so a fresh clone could not reproduce any archive.
 
 ## Declaration
 

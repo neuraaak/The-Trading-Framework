@@ -6,7 +6,7 @@ The carry of a CFD narrows the gap between the 20 moving average and buy-and-hol
 
 ## Instrument assumption
 
-The simulator models a **spot gold CFD**, of one ounce at most, fully funded in cash: no leverage, no margin and no short selling. Most of the candidate brokers of the framing offer gold CFDs; their access conditions from France remain to be checked. A future would also require modelling expiries, rolls and margin. This choice remains a simulation assumption as long as no broker is chosen. [Brokers and execution modes](../framing/execution.md)
+The simulator models a **spot gold CFD**, of one ounce at most, fully funded in cash: no leverage, no margin and no short selling. Most of the candidate brokers offer gold CFDs; their access conditions from France remain to be checked. A future would also require modelling expiries, rolls and margin. This choice remains a simulation assumption as long as no broker is chosen. [Execution modes and brokers](../product/execution.md#brokers)
 
 The `CostModel` of `trading_framework.infrastructure.execution.simulated` groups four parameters, all in USD per ounce except the rate:
 

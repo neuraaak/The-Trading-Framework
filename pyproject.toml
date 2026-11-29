@@ -30,7 +30,7 @@ authors = [{ name = "Neuraaak" }]
 dependencies = ["polars>=2.2.0", "rich>=13.0.0", "typer>=0.29.0"]
 
 # Machine learning models: optional, the algorithmic engine never needs them
-# (framing §6). `pip install the-trading-framework[ml]`.
+# (docs/product/strategies-models.md). `pip install the-trading-framework[ml]`.
 optional-dependencies.ml = ["lightgbm>=4.7.0", "numpy>=2.0.0"]
 
 # /////////////////////////////////////////////////////////////////////

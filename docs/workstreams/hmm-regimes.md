@@ -2,7 +2,7 @@
 
 Previous in the foundations · [LightGBM direction model](lightgbm-direction.md)
 
-This workstream is the second increment of phase 2, light machine learning (framing §6 and §7, level 1). It uses a hidden Markov model for what framing §7 assigns to it: identifying market regimes. Unlike the [LightGBM model](lightgbm-direction.md), it predicts no direction. A two-state Gaussian model splits the daily returns of gold into a calm and a turbulent regime, and the strategy holds one ounce in the calm regime only. The hypothesis is that leaving the market in turbulent regimes avoids most of the sharp falls and keeps most of the rise. The two deterministic families, the [20 moving average](walk-forward.md) and [mean reversion](mean-reversion.md), stay the references. The protocol, the model and the thresholds below were fixed on 29 November 2026, before any computation on real data. No change to the model after the first computation.
+This workstream is the second increment of phase 2, light machine learning ([technology levels](../product/strategies-models.md#technology-levels), level 1). It uses a hidden Markov model for what the [candidate models](../product/strategies-models.md#candidate-models) assign to it: identifying market regimes. Unlike the [LightGBM model](lightgbm-direction.md), it predicts no direction. A two-state Gaussian model splits the daily returns of gold into a calm and a turbulent regime, and the strategy holds one ounce in the calm regime only. The hypothesis is that leaving the market in turbulent regimes avoids most of the sharp falls and keeps most of the rise. The two deterministic families, the [20 moving average](walk-forward.md) and [mean reversion](mean-reversion.md), stay the references. The protocol, the model and the thresholds below were fixed on 29 November 2026, before any computation on real data. No change to the model after the first computation.
 
 ## Model
 
@@ -15,7 +15,7 @@ This workstream is the second increment of phase 2, light machine learning (fram
 | Decision     | The forward filter reads the returns of the closed sessions, then the transition matrix projects them on the traded session. One ounce when the probability of the calm state exceeds 0.5, otherwise none                                                                                                                                       |
 | Training     | Expanding: every session from 1 January 2019 to the eve of the test fold; fitted once per fold, then frozen while the filter reads the new closes                                                                                                                                                                                               |
 
-The decision uses filtered probabilities only. Smoothed probabilities and the Viterbi path read the sessions after the one they label, so no strategy uses them. The model lives in `trading_framework.domain.regimes`, in the standard library alone: it needs no `[ml]` extra, and the algorithmic engine keeps running without one (framing §6).
+The decision uses filtered probabilities only. Smoothed probabilities and the Viterbi path read the sessions after the one they label, so no strategy uses them. The model lives in `trading_framework.domain.regimes`, in the standard library alone: it needs no `[ml]` extra, and the algorithmic engine keeps running without one ([technology levels](../product/strategies-models.md#technology-levels)).
 
 ## Protocol
 
@@ -34,7 +34,7 @@ The model becomes a candidate for paper trading when it passes both stages.
 1. **Walk-forward:** S1 to S8 of [mean reversion](mean-reversion.md#acceptance-thresholds), unchanged, and a mean gap S3 above that of mean reversion at the measured spread, +1.38 points. An inconclusive walk-forward, with fewer than 12 round trips (S7), does not pass.
 2. **Robustness, only if stage 1 passes:** D1 and M1 of the [robustness tests](robustness.md#tests-and-thresholds), unchanged. D1 keeps the model of each fold and decides one session later: the model selects nothing in training, so the delay only concerns the decision. M1 draws its 1,000 placements with the seed 20261129.
 
-Failing stage 1 ends the workstream without running stage 2. Decided in advance, as for mean reversion: a pass makes the strategy a candidate for the paper and shadow phases (framing §16), never directly for live trading; a fail archives it, to be reopened only for a new hypothesis, such as other observations or more states, never for a new start or threshold.
+Failing stage 1 ends the workstream without running stage 2. Decided in advance, as for mean reversion: a pass makes the strategy a candidate for the paper and shadow phases ([validation chain](../product/validation.md#validation-chain)), never directly for live trading; a fail archives it, to be reopened only for a new hypothesis, such as other observations or more states, never for a new start or threshold.
 
 ## Reproduction
 
