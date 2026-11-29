@@ -153,3 +153,11 @@ arguments = ["{data}", "{ticks}", "{archives}/measured-spread.json"]
 sources = ["ev-2019"]
 ticks = [2020-01-01, 2025-12-31]
 workstream = "instrument-decision.md"
+
+[horizons]
+archive = "horizons.json"
+script = "horizons.py"
+arguments = ["{ticks}"]
+sources = []
+ticks = [2020-01-01, 2025-12-31]
+workstream = "horizons.md"

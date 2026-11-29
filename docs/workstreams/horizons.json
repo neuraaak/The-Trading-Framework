@@ -1,0 +1,327 @@
+{
+  "period": [
+    "2020-01-01",
+    "2025-12-31"
+  ],
+  "slippage_usd": "0.10",
+  "carry": 0.0692,
+  "thresholds": {
+    "max_cost_ratio": 0.1,
+    "min_coverage": 0.98
+  },
+  "horizons": {
+    "D1": {
+      "years": {
+        "2020": {
+          "bars": 312,
+          "opening_spread": 0.4732,
+          "carry": 0.3366,
+          "round_trip_cost": 1.0098,
+          "typical_move": 22.6503,
+          "cost_ratio": 0.0446,
+          "bars_inside": 11,
+          "coverage": 0.7273,
+          "K1": true,
+          "K2": false
+        },
+        "2021": {
+          "bars": 310,
+          "opening_spread": 0.3924,
+          "carry": 0.3399,
+          "round_trip_cost": 0.9323,
+          "typical_move": 19.222,
+          "cost_ratio": 0.0485,
+          "bars_inside": 8,
+          "coverage": 0.875,
+          "K1": true,
+          "K2": false
+        },
+        "2022": {
+          "bars": 310,
+          "opening_spread": 0.4164,
+          "carry": 0.3422,
+          "round_trip_cost": 0.9586,
+          "typical_move": 20.4922,
+          "cost_ratio": 0.0468,
+          "bars_inside": 9,
+          "coverage": 0.8889,
+          "K1": true,
+          "K2": false
+        },
+        "2023": {
+          "bars": 309,
+          "opening_spread": 0.3426,
+          "carry": 0.3687,
+          "round_trip_cost": 0.9113,
+          "typical_move": 19.205,
+          "cost_ratio": 0.0475,
+          "bars_inside": 9,
+          "coverage": 0.8889,
+          "K1": true,
+          "K2": false
+        },
+        "2024": {
+          "bars": 313,
+          "opening_spread": 0.4076,
+          "carry": 0.4517,
+          "round_trip_cost": 1.0593,
+          "typical_move": 26.6915,
+          "cost_ratio": 0.0397,
+          "bars_inside": 11,
+          "coverage": 0.8182,
+          "K1": true,
+          "K2": false
+        },
+        "2025": {
+          "bars": 312,
+          "opening_spread": 0.6502,
+          "carry": 0.6344,
+          "round_trip_cost": 1.4846,
+          "typical_move": 45.0445,
+          "cost_ratio": 0.033,
+          "bars_inside": 12,
+          "coverage": 0.75,
+          "K1": true,
+          "K2": false
+        }
+      },
+      "retained": true
+    },
+    "H4": {
+      "years": {
+        "2020": {
+          "bars": 1604,
+          "opening_spread": 0.4081,
+          "carry": 0.0,
+          "round_trip_cost": 0.6081,
+          "typical_move": 9.019,
+          "cost_ratio": 0.0674,
+          "bars_inside": 1303,
+          "coverage": 0.9931,
+          "K1": true,
+          "K2": true
+        },
+        "2021": {
+          "bars": 1599,
+          "opening_spread": 0.3572,
+          "carry": 0.0,
+          "round_trip_cost": 0.5572,
+          "typical_move": 7.0385,
+          "cost_ratio": 0.0792,
+          "bars_inside": 1297,
+          "coverage": 0.9938,
+          "K1": true,
+          "K2": true
+        },
+        "2022": {
+          "bars": 1599,
+          "opening_spread": 0.3684,
+          "carry": 0.0,
+          "round_trip_cost": 0.5684,
+          "typical_move": 7.625,
+          "cost_ratio": 0.0745,
+          "bars_inside": 1298,
+          "coverage": 0.9961,
+          "K1": true,
+          "K2": true
+        },
+        "2023": {
+          "bars": 1593,
+          "opening_spread": 0.3321,
+          "carry": 0.0,
+          "round_trip_cost": 0.5321,
+          "typical_move": 6.5935,
+          "cost_ratio": 0.0807,
+          "bars_inside": 1293,
+          "coverage": 0.9938,
+          "K1": true,
+          "K2": true
+        },
+        "2024": {
+          "bars": 1606,
+          "opening_spread": 0.3768,
+          "carry": 0.0,
+          "round_trip_cost": 0.5768,
+          "typical_move": 9.889,
+          "cost_ratio": 0.0583,
+          "bars_inside": 1304,
+          "coverage": 0.9946,
+          "K1": true,
+          "K2": true
+        },
+        "2025": {
+          "bars": 1599,
+          "opening_spread": 0.5829,
+          "carry": 0.0,
+          "round_trip_cost": 0.7829,
+          "typical_move": 18.1165,
+          "cost_ratio": 0.0432,
+          "bars_inside": 1299,
+          "coverage": 0.9954,
+          "K1": true,
+          "K2": true
+        }
+      },
+      "retained": true
+    },
+    "H1": {
+      "years": {
+        "2020": {
+          "bars": 5927,
+          "opening_spread": 0.4126,
+          "carry": 0.0,
+          "round_trip_cost": 0.6126,
+          "typical_move": 4.6835,
+          "cost_ratio": 0.1308,
+          "bars_inside": 5926,
+          "coverage": 1.0,
+          "K1": false,
+          "K2": true
+        },
+        "2021": {
+          "bars": 5907,
+          "opening_spread": 0.3572,
+          "carry": 0.0,
+          "round_trip_cost": 0.5572,
+          "typical_move": 3.513,
+          "cost_ratio": 0.1586,
+          "bars_inside": 5906,
+          "coverage": 1.0,
+          "K1": false,
+          "K2": true
+        },
+        "2022": {
+          "bars": 5915,
+          "opening_spread": 0.3693,
+          "carry": 0.0,
+          "round_trip_cost": 0.5693,
+          "typical_move": 3.868,
+          "cost_ratio": 0.1472,
+          "bars_inside": 5911,
+          "coverage": 0.999,
+          "K1": false,
+          "K2": true
+        },
+        "2023": {
+          "bars": 5890,
+          "opening_spread": 0.3343,
+          "carry": 0.0,
+          "round_trip_cost": 0.5343,
+          "typical_move": 3.3425,
+          "cost_ratio": 0.1598,
+          "bars_inside": 5887,
+          "coverage": 0.9992,
+          "K1": false,
+          "K2": true
+        },
+        "2024": {
+          "bars": 5938,
+          "opening_spread": 0.3816,
+          "carry": 0.0,
+          "round_trip_cost": 0.5816,
+          "typical_move": 4.8638,
+          "cost_ratio": 0.1196,
+          "bars_inside": 5932,
+          "coverage": 0.9993,
+          "K1": false,
+          "K2": true
+        },
+        "2025": {
+          "bars": 5913,
+          "opening_spread": 0.5958,
+          "carry": 0.0,
+          "round_trip_cost": 0.7958,
+          "typical_move": 9.25,
+          "cost_ratio": 0.086,
+          "bars_inside": 5903,
+          "coverage": 0.9986,
+          "K1": true,
+          "K2": true
+        }
+      },
+      "retained": false
+    },
+    "M15": {
+      "years": {
+        "2020": {
+          "bars": 23706,
+          "opening_spread": 0.4038,
+          "carry": 0.0,
+          "round_trip_cost": 0.6038,
+          "typical_move": 2.2968,
+          "cost_ratio": 0.2629,
+          "bars_inside": 23705,
+          "coverage": 1.0,
+          "K1": false,
+          "K2": true
+        },
+        "2021": {
+          "bars": 23626,
+          "opening_spread": 0.3536,
+          "carry": 0.0,
+          "round_trip_cost": 0.5536,
+          "typical_move": 1.718,
+          "cost_ratio": 0.3222,
+          "bars_inside": 23625,
+          "coverage": 1.0,
+          "K1": false,
+          "K2": true
+        },
+        "2022": {
+          "bars": 23647,
+          "opening_spread": 0.3669,
+          "carry": 0.0,
+          "round_trip_cost": 0.5669,
+          "typical_move": 1.8845,
+          "cost_ratio": 0.3008,
+          "bars_inside": 23643,
+          "coverage": 1.0,
+          "K1": false,
+          "K2": true
+        },
+        "2023": {
+          "bars": 23547,
+          "opening_spread": 0.3312,
+          "carry": 0.0,
+          "round_trip_cost": 0.5312,
+          "typical_move": 1.6485,
+          "cost_ratio": 0.3222,
+          "bars_inside": 23544,
+          "coverage": 1.0,
+          "K1": false,
+          "K2": true
+        },
+        "2024": {
+          "bars": 23733,
+          "opening_spread": 0.3805,
+          "carry": 0.0,
+          "round_trip_cost": 0.5805,
+          "typical_move": 2.39,
+          "cost_ratio": 0.2429,
+          "bars_inside": 23727,
+          "coverage": 0.9999,
+          "K1": false,
+          "K2": true
+        },
+        "2025": {
+          "bars": 23636,
+          "opening_spread": 0.5873,
+          "carry": 0.0,
+          "round_trip_cost": 0.7873,
+          "typical_move": 4.4302,
+          "cost_ratio": 0.1777,
+          "bars_inside": 23626,
+          "coverage": 0.9997,
+          "K1": false,
+          "K2": true
+        }
+      },
+      "retained": false
+    }
+  },
+  "decision": {
+    "reference": "D1",
+    "day_trading": "H4",
+    "rule": 2
+  }
+}

@@ -20,10 +20,11 @@ Goal: simulate a strategy honestly, from the market data to the net result after
 | 1.8  | [Measured spread](../workstreams/measured-spread.md): the spread of the fill minute becomes the default cost                                                                                                                                             | 0.11.0  |
 | 1.9  | [Instrument decision](../workstreams/instrument-decision.md): the gold CFD stays, on documented conditions; 6.92 % carry by default                                                                                                                      | 0.17.0  |
 | 1.10 | [Risk manager](../workstreams/risk-manager.md): stop-loss, take-profit, drawdown limit and kill switch, checked on the closes                                                                                                                            | 0.18.0  |
+| 1.11 | [Horizons](../workstreams/horizons.md): daily decisions stay the horizon of the references; four-hour bars become the day-trading horizon                                                                                                                | 0.19.0  |
 
 Planned:
 
-- **Horizons:** confirm the horizons studied; daily decisions so far.
+- **Intraday replay:** four-hour bars in the replay and the daily loss limit of the risk manager, before any intraday strategy is studied.
 
 ## Phase 2: quantitative research
 

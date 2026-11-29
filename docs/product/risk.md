@@ -13,7 +13,7 @@ The risk manager is independent from the prediction models and the strategy engi
 | Spread and slippage accounting                | Delivered in the simulator; measured spread by default                                                          |
 | Position sizing                               | Planned, with the first candidate for paper trading; one ounce until then                                       |
 | Stop-loss and take-profit                     | Delivered: checked on each close, exit at the next open; see the [risk manager](../workstreams/risk-manager.md) |
-| Daily loss limit                              | Planned, with intraday horizons: with daily decisions it would only repeat a stop                               |
+| Daily loss limit                              | Planned, with the intraday replay on four-hour bars: with daily decisions it would only repeat a stop           |
 | Drawdown control                              | Delivered: a drawdown limit of the account engages the kill switch                                              |
 | Volatility control                            | Planned, with the first candidate for paper trading                                                             |
 | Limit on the number of positions              | Planned, with several strategies at once                                                                        |

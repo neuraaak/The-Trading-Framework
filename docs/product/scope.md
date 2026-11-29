@@ -26,12 +26,12 @@ Tick data comes from manual JForex exports, imported with `ttf data import jfore
 
 ## Horizons
 
-| Horizon          | Status                                                                 |
-| ---------------- | ---------------------------------------------------------------------- |
-| Position trading | Studied: daily decisions at the open, positions held for days to weeks |
-| Swing trading    | Studied with the same daily bars                                       |
-| Day trading      | Planned: the minute bars of the tick store make it possible            |
-| Scalping         | Possibly later, given its technical and cost constraints               |
+| Horizon          | Status                                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Position trading | Studied: daily decisions at the open, positions held for days to weeks                                                                        |
+| Swing trading    | Studied with the same daily bars                                                                                                              |
+| Day trading      | Confirmed on four-hour bars by the [horizons decision](../workstreams/horizons.md); hourly and 15-minute bars cost too much. Not replayed yet |
+| Scalping         | Possibly later, given its technical and cost constraints                                                                                      |
 
 ## Instrument
 
