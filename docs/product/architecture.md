@@ -35,7 +35,7 @@ flowchart LR
 
 What each partial status covers today:
 
-- **Market Intelligence:** XAU/USD daily bars from two public candle sources, and a Parquet tick store with a lock of counts and fingerprints. `ttf data status` and `ttf data verify` report and check the store. No macroeconomic or news data yet.
+- **Market Intelligence:** XAU/USD daily bars from two public candle sources, and a Parquet tick store with a lock of counts and fingerprints. `ttf data status` and `ttf data verify` report and check the store. Two macroeconomic series in beta, the 10-year real rate and the ECB EUR/USD rate, collected by `poe data` and read as of their publication; no model reads them yet, and no news data.
 - **Intelligence Providers:** a `Classifier` port with a LightGBM adapter, and a Gaussian hidden Markov model in the standard library.
 - **Strategy Engine:** one strategy decides the target position at each bar, daily or four-hour, and holding nothing is its only form of abstention. It does not yet combine strategies or select one by regime.
 - **Risk Manager:** it refuses short sales, positions above the maximum and orders the cash cannot pay. It forces exits on a stop-loss, a take-profit, a drawdown or a daily loss limit, can hold nothing overnight, and holds a kill switch. Position sizing and volatility control are still to come; see the [risk page](risk.md).

@@ -30,7 +30,7 @@ The project must stay usable on modest hardware, a CPU without GPU, while leavin
 
 ## Where it stands
 
-Version 0.20 closes phase 1, foundations; phase 2, quantitative research, is under way. The research loop is complete for daily XAU/USD bars: data store, simulator with measured costs, walk-forward validation, robustness tests, reproducible experiments and a command line. Four strategy families have been judged against thresholds fixed in advance. None has passed, so none is a candidate for paper trading yet. Day trading is confirmed on four-hour bars, the shortest horizon whose costs stay under a tenth of the typical move, and the replay runs on them; no intraday strategy has been judged yet. The [roadmap](roadmap.md) gives the detail.
+Version 0.21 sits in phase 2, quantitative research, after phase 1, foundations, closed in 0.20. The research loop is complete for daily XAU/USD bars: data store, simulator with measured costs, walk-forward validation, robustness tests, reproducible experiments and a command line. Four strategy families have been judged against thresholds fixed in advance. None has passed, so none is a candidate for paper trading yet. Day trading is confirmed on four-hour bars, the shortest horizon whose costs stay under a tenth of the typical move, and the replay runs on them; no intraday strategy has been judged yet. The [roadmap](roadmap.md) gives the detail.
 
 ## Pages
 

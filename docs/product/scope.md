@@ -6,19 +6,19 @@ The framework starts with one market, gold against the US dollar (XAU/USD), so t
 
 ## Data
 
-| Data                   | Use                                 | Status                                                                       |
-| ---------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| XAU/USD prices         | Price analysis, signals, simulation | Delivered: daily bars 2019–2025 and a tick store 2020–2025 at mid price      |
-| XAU/USD bid-ask spread | Execution costs                     | Delivered: spread measured in the ticks at the minute of each fill           |
-| Technical indicators   | Market configurations               | Delivered for the strategies in place: moving averages, z-scores, volatility |
-| DXY                    | US dollar trend                     | Planned                                                                      |
-| Real interest rates    | Opportunity cost of holding gold    | Planned                                                                      |
-| Inflation              | Macroeconomic context               | Planned                                                                      |
-| Monetary policy        | Central bank decisions              | Planned                                                                      |
-| VIX                    | Market uncertainty                  | Planned                                                                      |
-| Geopolitical news      | Events at risk                      | Planned, with the optional language models                                   |
-| Volumes and liquidity  | Trading dynamics                    | Planned                                                                      |
-| Institutional flows    | Buying and selling pressure         | Planned                                                                      |
+| Data                   | Use                                 | Status                                                                                                                              |
+| ---------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| XAU/USD prices         | Price analysis, signals, simulation | Delivered: daily bars 2019–2025 and a tick store 2020–2025 at mid price                                                             |
+| XAU/USD bid-ask spread | Execution costs                     | Delivered: spread measured in the ticks at the minute of each fill                                                                  |
+| Technical indicators   | Market configurations               | Delivered for the strategies in place: moving averages, z-scores, volatility                                                        |
+| DXY                    | US dollar trend                     | Beta, global context only: the ECB EUR/USD reference rate stands for it; see the [macroeconomic data](../workstreams/macro-data.md) |
+| Real interest rates    | Opportunity cost of holding gold    | Beta, global context only: the 10-year inflation-indexed Treasury yield                                                             |
+| Inflation              | Macroeconomic context               | Planned                                                                                                                             |
+| Monetary policy        | Central bank decisions              | Planned                                                                                                                             |
+| VIX                    | Market uncertainty                  | Planned                                                                                                                             |
+| Geopolitical news      | Events at risk                      | Planned, with the optional language models                                                                                          |
+| Volumes and liquidity  | Trading dynamics                    | Planned                                                                                                                             |
+| Institutional flows    | Buying and selling pressure         | Planned                                                                                                                             |
 
 Every strategy judged so far reads XAU/USD prices only. Their results say nothing yet about the hybrid approach, which combines prices with macroeconomic and market context.
 

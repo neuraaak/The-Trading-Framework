@@ -169,3 +169,11 @@ arguments = ["{ticks}", "{archives}/horizons.json"]
 sources = []
 ticks = [2020-01-01, 2025-12-31]
 workstream = "intraday-replay.md"
+
+[macro-data]
+archive = "macro-data.json"
+script = "macro_data.py"
+arguments = ["{data}", "{ticks}"]
+sources = ["fred-dfii10", "ecb-eurusd"]
+ticks = [2020-01-01, 2025-12-31]
+workstream = "macro-data.md"

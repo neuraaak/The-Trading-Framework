@@ -55,7 +55,7 @@ def download(source: dict[str, Any], folder: Path) -> Path:
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
         content = response.read()
     verify(content, source)
-    folder.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(target.name + ".part")
     partial.write_bytes(content)
     partial.replace(target)

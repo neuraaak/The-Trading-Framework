@@ -1,6 +1,6 @@
 # ///////////////////////////////////////////////////////////////
 # DATA SOURCES
-# Daily XAU/USD candle sources at UTC mid price
+# Daily XAU/USD candle sources at UTC mid price, and macroeconomic series
 # ///////////////////////////////////////////////////////////////
 # The SHA-256 fingerprint pins the data version used by the archived workstreams.
 # Closures are the UTC dates without a session, Saturdays excepted.
@@ -60,3 +60,17 @@ file = "ev-xauusd-2023.json.gz"
 url = "https://evtradelabs.com/api/simulator/data/XAUUSD/D1/2023.json.gz"
 sha256 = "d0121bfb60cedcc400eaeaf3f3424f59e539e6b5d8c01b81d7bfe0a6ab4d6eed"
 closures = [2023-01-01, 2023-04-07, 2023-12-24, 2023-12-31]
+
+# Macroeconomic series of docs/workstreams/macro-data.md, over 2019-2025, in a
+# subfolder: the archived walk-forward fingerprints every file of the top folder.
+[fred-dfii10]
+format = "fred"
+file = "macro/fred-dfii10-2019-2025.csv"
+url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10&cosd=2019-01-01&coed=2025-12-31"
+sha256 = "7a70f5af54da4eeaab61c094368fd116167661d40c390c83f7a26c56a05943d5"
+
+[ecb-eurusd]
+format = "ecb"
+file = "macro/ecb-eurusd-2019-2025.csv"
+url = "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata&detail=dataonly&startPeriod=2019-01-01&endPeriod=2025-12-31"
+sha256 = "2ea19fd564d0486f9dee078860a5918bccfccaab789d159d439638078f8b5763"

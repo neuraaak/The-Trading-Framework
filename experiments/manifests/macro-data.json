@@ -1,0 +1,32 @@
+{
+  "experiment": "macro-data",
+  "workstream": "docs/workstreams/macro-data.md",
+  "script": {
+    "path": "experiments/macro_data.py",
+    "sha256": "106e1b39cb9ab230553e00954adfcd1448bac8935a45d7c0a69d501bb91a99fb"
+  },
+  "arguments": [
+    "{data}",
+    "{ticks}"
+  ],
+  "data": {
+    "macro/fred-dfii10-2019-2025.csv": "7a70f5af54da4eeaab61c094368fd116167661d40c390c83f7a26c56a05943d5",
+    "macro/ecb-eurusd-2019-2025.csv": "2ea19fd564d0486f9dee078860a5918bccfccaab789d159d439638078f8b5763"
+  },
+  "ticks": {
+    "from": "2020-01-01",
+    "to": "2025-12-31",
+    "days": 2192,
+    "lock_sha256": "288b7707af932099ecccfae6df024cef3ff081f91f7248744d3b8da8173f10e9"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/macro-data.json",
+    "sha256": "9e65129626e6bce586e0cfe8afbfc02fe3295eed0f61537ffe7db3821b286503"
+  },
+  "recorded_with": {
+    "framework_version": "0.21.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "beb76f4292a603f1f7e1506dc595bdccfba9dac3c95fea2d280d9b0e6a68985d"
+  }
+}

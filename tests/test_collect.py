@@ -83,7 +83,7 @@ def test_manifest_complete():
     for source in SOURCES.values():
         assert source["url"].startswith("https://")
         assert len(source["sha256"]) == 64
-        assert all(day.year == source["year"] for day in source["closures"])
+        assert all(day.year == source["year"] for day in source.get("closures", []))
 
 
 @pytest.mark.integration
