@@ -37,8 +37,8 @@ What each partial status covers today:
 
 - **Market Intelligence:** XAU/USD daily bars from two public candle sources, and a Parquet tick store with a lock of counts and fingerprints. `ttf data status` and `ttf data verify` report and check the store. No macroeconomic or news data yet.
 - **Intelligence Providers:** a `Classifier` port with a LightGBM adapter, and a Gaussian hidden Markov model in the standard library.
-- **Strategy Engine:** one strategy decides the target position at each session, and holding nothing is its only form of abstention. It does not yet combine strategies or select one by regime.
-- **Risk Manager:** it refuses short sales, positions above the maximum and orders the cash cannot pay. It forces exits on a stop-loss, a take-profit or a drawdown limit, and holds a kill switch. Position sizing and volatility control are still to come; see the [risk page](risk.md).
+- **Strategy Engine:** one strategy decides the target position at each bar, daily or four-hour, and holding nothing is its only form of abstention. It does not yet combine strategies or select one by regime.
+- **Risk Manager:** it refuses short sales, positions above the maximum and orders the cash cannot pay. It forces exits on a stop-loss, a take-profit, a drawdown or a daily loss limit, can hold nothing overnight, and holds a kill switch. Position sizing and volatility control are still to come; see the [risk page](risk.md).
 - **Execution Engine:** a simulated broker charges the spread, the slippage and the financing. No broker connector exists yet.
 - **Strategy Workbench:** strategies take parameters from the command line, and the walk-forward selects one from a grid on its training data.
 - **Monitoring & Audit:** every backtest logs each decision with its indicators, order, fill and portfolio value.

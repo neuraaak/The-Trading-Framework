@@ -29,6 +29,13 @@ _TRADES = ("buy", "sell")
 # ///////////////////////////////////////////////////////////////
 
 
+def _after_open(line: dict[str, Any]) -> Any:
+    """The position after a filled open: the journal keeps the strategy's target,
+    and every risk limit that overrides it forces 0.
+    """
+    return 0 if "risk" in line else line["target"]
+
+
 def _executions(journal: Journal) -> Iterator[tuple[Any, list[tuple[Any, Decimal]]]]:
     """Position held between open and close, and (quantity, unit cost) executed."""
     position = 0
@@ -36,8 +43,8 @@ def _executions(journal: Journal) -> Iterator[tuple[Any, list[tuple[Any, Decimal
         trades = []
         order = line["order"]
         if order["action"] in _TRADES:
-            trades.append((line["target"] - position, order["unit_cost"]))
-            position = line["target"]
+            trades.append((_after_open(line) - position, order["unit_cost"]))
+            position = _after_open(line)
         liquidation = line.get("liquidation", {})
         if liquidation.get("action") == "sell":
             trades.append((-position, liquidation["unit_cost"]))
@@ -45,20 +52,41 @@ def _executions(journal: Journal) -> Iterator[tuple[Any, list[tuple[Any, Decimal
         position = line["position"]
 
 
-def performance(journal: Journal, capital: Decimal) -> dict[str, Any]:
-    """Net return, max drawdown at closes, round trips and simulated costs."""
-    if not journal:
-        raise ValueError("The journal contains no session")
+def session_closes(journal: Journal) -> Journal:
+    """The lines that close a session: every daily line, the last intraday bar of
+    each session, and the last line of the run.
+    """
+    return [line for line in journal if line.get("session_close", True)]
+
+
+def _drawdown(journal: Journal, capital: Decimal) -> Decimal:
     peak, drawdown = capital, Decimal(0)
     for line in journal:
         peak = max(peak, line["value"])
         drawdown = max(drawdown, 100 * (peak - line["value"]) / peak)
+    return drawdown
+
+
+def performance(journal: Journal, capital: Decimal) -> dict[str, Any]:
+    """Net return, max drawdown at session closes, round trips and simulated costs.
+
+    An intraday journal also gives the drawdown over every close of its bars.
+    """
+    if not journal:
+        raise ValueError("The journal contains no session")
     trades = [trade for _, executed in _executions(journal) for trade in executed]
     cash = journal[-1]["cash"]
+    closes = session_closes(journal)
+    bars = (
+        {}
+        if len(closes) == len(journal)
+        else {"max_drawdown_bars_pct": _drawdown(journal, capital)}
+    )
     return {
         "final_cash": cash,
         "return_pct": 100 * (cash - capital) / capital,
-        "max_drawdown_pct": drawdown,
+        "max_drawdown_pct": _drawdown(closes, capital),
+        **bars,
         "round_trips": sum(quantity < 0 for quantity, _ in trades),
         "costs_usd": sum((abs(q) * cost for q, cost in trades), Decimal(0)),
     }
@@ -79,8 +107,10 @@ def financing(journal: Journal) -> Decimal:
 
 
 def returns(journal: Journal, capital: Decimal) -> list[Decimal]:
-    """Return of the portfolio value from one close to the next, capital first."""
-    values = [capital, *(line["value"] for line in journal)]
+    """Return of the portfolio value from one session close to the next, capital
+    first.
+    """
+    values = [capital, *(line["value"] for line in session_closes(journal))]
     return [after / before - 1 for before, after in pairwise(values)]
 
 
@@ -113,7 +143,7 @@ def trade_results(journal: Journal, capital: Decimal) -> list[Decimal]:
     """
     results, held, cash, entry = [], 0, capital, capital
     for line in journal:
-        after_open = line["target"] if line["order"]["action"] in _TRADES else held
+        after_open = _after_open(line) if line["order"]["action"] in _TRADES else held
         events = (
             (after_open, line["cash_after_open"]),
             (line["position"], line["cash"]),
@@ -155,6 +185,7 @@ __all__ = [
     "performance",
     "returns",
     "risk_adjusted",
+    "session_closes",
     "trade_results",
     "trade_statistics",
 ]

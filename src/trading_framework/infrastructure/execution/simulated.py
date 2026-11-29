@@ -61,8 +61,8 @@ class CostModel:
 @dataclass(frozen=True)
 class SimulatedBroker:
     """Fills at mid price plus the costs; `spreads` holds the measured spread of each
-    session, at its open and at its close, and the cost model's spread covers the
-    sessions it lacks.
+    bar, at its open and at its close, keyed by its day or by the first minute of an
+    intraday bar; the cost model's spread covers the bars it lacks.
     """
 
     costs: CostModel = CostModel()
@@ -71,7 +71,7 @@ class SimulatedBroker:
     def quote(self, order: Order, bar: Bar) -> Fill:
         at_open = order.timing is Timing.OPEN
         mid = bar.open if at_open else bar.close
-        measured = self.spreads.get(bar.day)
+        measured = self.spreads.get(bar.day if bar.time is None else bar.time)
         if measured is None:
             cost = self.costs.per_execution
         else:

@@ -23,7 +23,7 @@ import shutil
 from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
@@ -33,7 +33,7 @@ from typing import Any
 import polars as pl
 
 # Local
-from trading_framework.domain.market import Bar
+from trading_framework.domain.market import Bar, IntradayBar
 
 # ///////////////////////////////////////////////////////////////
 # CONSTANTS
@@ -50,6 +50,10 @@ PATTERNS = {
     "bid_volume": r"^\d+(\.\d{1,5})?$",
 }
 PRICE, VOLUME, MID = pl.Decimal(12, 3), pl.Decimal(16, 5), pl.Decimal(38, 4)
+# A session ends on a gap of more than 30 minutes starting in this UTC window: the
+# daily pause or the weekend (docs/workstreams/horizons.md).
+SESSION_GAP = timedelta(minutes=30)
+PAUSE_FROM, PAUSE_TO = time(20, 30), time(23, 0)
 
 
 # ///////////////////////////////////////////////////////////////
@@ -176,6 +180,44 @@ def daily_bars(minutes: pl.DataFrame) -> pl.DataFrame:
             ticks=pl.col("ticks").sum(),
         )
         .sort("day")
+    )
+
+
+def sessions(minutes: pl.DataFrame) -> pl.DataFrame:
+    """M1 bars in time order with their session and its first and last minute."""
+    gap = pl.col("time").diff()
+    absent = (pl.col("time").shift(1) + timedelta(minutes=1)).dt.time()
+    edge = (gap > SESSION_GAP) & absent.is_between(PAUSE_FROM, PAUSE_TO, closed="left")
+    return (
+        minutes.sort("time")
+        .with_columns(session=edge.fill_null(True).cum_sum())
+        .with_columns(
+            session_first=pl.col("time").min().over("session"),
+            session_last=pl.col("time").max().over("session"),
+        )
+    )
+
+
+def intraday_bars(minutes: pl.DataFrame, every: str) -> pl.DataFrame:
+    """UTC windows of `every` cut at the session edges, with the spread of their
+    first and last minute; a window holding a pause gives one bar on each side.
+    """
+    return (
+        sessions(minutes)
+        .group_by_dynamic("time", every=every, group_by="session", label="left")
+        .agg(
+            first=pl.col("time").first(),
+            open=pl.col("open").first(),
+            high=pl.col("high").max(),
+            low=pl.col("low").min(),
+            close=pl.col("close").last(),
+            open_spread=pl.col("spread").first(),
+            close_spread=pl.col("spread").last(),
+            minutes=pl.len(),
+            last_of_session=(pl.col("time") == pl.col("session_last")).any(),
+            day=pl.col("session_last").first().dt.date(),
+        )
+        .sort("first")
     )
 
 
@@ -361,6 +403,28 @@ class JForexTicks:
             for day, open_, close in daily.select("day", "open", "close").iter_rows()
         ]
 
+    def four_hour(
+        self, start: date, end: date
+    ) -> tuple[list[Bar], dict[date, tuple[Decimal, Decimal]]]:
+        """Four-hour bars cut at the session edges, and the spread of the first and
+        last minute of each one, keyed by its first minute, to 0.0001 USD.
+        """
+        minutes = self.minutes(start, end)
+        if minutes.is_empty():
+            return [], {}
+        frame = intraday_bars(minutes, "4h")
+        columns = ("day", "open", "close", "first", "last_of_session")
+        bars: list[Bar] = [
+            IntradayBar(*row) for row in frame.select(columns).iter_rows()
+        ]
+        spreads = {
+            first: (Decimal(str(round(o, 4))), Decimal(str(round(c, 4))))
+            for first, o, c in frame.select(
+                "first", "open_spread", "close_spread"
+            ).iter_rows()
+        }
+        return bars, spreads
+
     def spreads(self, start: date, end: date) -> dict[date, tuple[Decimal, Decimal]]:
         """Mean spread of the first and of the last minute of each session, where
         the open and the close fill, to 0.0001 USD.
@@ -389,8 +453,10 @@ __all__ = [
     "digest",
     "export_days",
     "import_exports",
+    "intraday_bars",
     "lock_of",
     "minute_bars",
+    "sessions",
     "store_status",
     "verify_store",
 ]

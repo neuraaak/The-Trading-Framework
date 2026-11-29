@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from itertools import product
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 # Third-party
 import polars as pl
@@ -44,6 +44,7 @@ from trading_framework.domain.metrics import (
     financing,
     performance,
     risk_adjusted,
+    session_closes,
     trade_statistics,
 )
 from trading_framework.domain.risk import RiskManager
@@ -80,6 +81,8 @@ DATE = ["%Y-%m-%d"]
 # Keys every journal line may carry; the others come from the strategy's context.
 JOURNAL_KEYS = {
     "date",
+    "time",
+    "session_close",
     "previous_close",
     "target",
     "open",
@@ -97,6 +100,7 @@ JOURNAL_KEYS = {
 METRICS = {
     "return_pct": ("Return", "%"),
     "max_drawdown_pct": ("Max drawdown", "%"),
+    "max_drawdown_bars_pct": ("Max drawdown, every bar", "%"),
     "round_trips": ("Round trips", ""),
     "costs_usd": ("Costs", "USD"),
     "financing_usd": ("Financing", "USD"),
@@ -170,6 +174,24 @@ DrawdownOption = Annotated[
     typer.Option(
         min=0,
         help="Kill switch for the rest of the run past this drawdown of the account.",
+    ),
+]
+HorizonOption = Annotated[
+    Literal["d1", "h4"],
+    typer.Option(help="Daily bars, or four-hour bars cut at the session edges."),
+]
+DailyLossOption = Annotated[
+    float | None,
+    typer.Option(
+        min=0,
+        help="Exit at the next open, then no entry until the next session, after a "
+        "close this share below the last close of the previous session.",
+    ),
+]
+FlatOvernightOption = Annotated[
+    bool,
+    typer.Option(
+        "--flat-overnight", help="Exit at the close of the last bar of each session."
     ),
 ]
 
@@ -276,8 +298,11 @@ def _brokers(
     spread: str,
     slippage: float,
     financing_rate: float,
+    intraday: dict[date, tuple[Decimal, Decimal]] | None = None,
 ) -> tuple[CostModel, dict[str, SimulatedBroker]]:
-    """Main costs, and stress costs with the spread and the financing x 1.5."""
+    """Main costs, and stress costs with the spread and the financing x 1.5;
+    `intraday` holds the measured spreads of intraday bars instead of the days.
+    """
     try:
         fixed = SPREAD if spread == "measured" else Decimal(spread)
     except InvalidOperation:
@@ -292,7 +317,9 @@ def _brokers(
         )
     except ValueError as error:
         raise _fail(error) from error
-    spreads = ticks.spreads(first, last) if spread == "measured" else {}
+    spreads: dict[date, tuple[Decimal, Decimal]] = {}
+    if spread == "measured":
+        spreads = ticks.spreads(first, last) if intraday is None else intraday
     stress = CostModel(
         spread=fixed * STRESS,
         slippage=costs.slippage,
@@ -313,13 +340,16 @@ def _describe(strategy: Any) -> str:
 
 def _summary(result: dict[str, Any], capital: Decimal) -> dict[str, Any]:
     journal = result["journal"]
+    closes = session_closes(journal)
     days = (journal[-1]["date"] - journal[0]["date"]).days + 1
-    keys = ("return_pct", "max_drawdown_pct", "round_trips", "costs_usd")
+    keys = ("return_pct", "max_drawdown_pct", "max_drawdown_bars_pct")
+    keys += ("round_trips", "costs_usd")
+    measured = performance(journal, capital)
     return {
-        **{key: performance(journal, capital)[key] for key in keys},
+        **{key: measured[key] for key in keys if key in measured},
         "financing_usd": financing(journal),
         **exposure(journal),
-        **risk_adjusted(journal, capital, round(len(journal) * 365.25 / days)),
+        **risk_adjusted(journal, capital, round(len(closes) * 365.25 / days)),
         **trade_statistics(journal, capital),
     }
 
@@ -367,7 +397,7 @@ def _decisions(journal: list[dict[str, Any]]) -> Table:
         for event in events:
             action = event["action"]
             table.add_row(
-                str(line["date"]),
+                str(line.get("time", line["date"])),
                 Text(action, style=ACTIONS.get(action, "")),
                 str(line["target"]),
                 *(_number(line[key]) for key in context),
@@ -646,6 +676,9 @@ def backtest(
     stop_loss: StopLossOption = None,
     take_profit: TakeProfitOption = None,
     max_drawdown: DrawdownOption = None,
+    horizon: HorizonOption = "d1",
+    max_daily_loss: DailyLossOption = None,
+    flat_overnight: FlatOvernightOption = False,
     journal: Annotated[
         bool, typer.Option("--journal", help="Also show every decision.")
     ] = False,
@@ -662,6 +695,7 @@ def backtest(
         "stop_loss": stop_loss,
         "take_profit": take_profit,
         "max_drawdown": max_drawdown,
+        "max_daily_loss": max_daily_loss,
     }
     limits = {k: Decimal(str(v)) for k, v in limits.items() if v is not None}
     first, last = start.date(), end.date()
@@ -672,14 +706,17 @@ def backtest(
     ticks = JForexTicks(store, lock_of(store))
     try:
         with console.status("Replaying…"):
-            bars = ticks.bars(
-                max(min(pinned), first - timedelta(days=HISTORY_DAYS)), last
-            )
+            history = max(min(pinned), first - timedelta(days=HISTORY_DAYS))
+            intraday = None
+            if horizon == "h4":
+                bars, intraday = ticks.four_hour(history, last)
+            else:
+                bars = ticks.bars(history, last)
             begin = bisect_left([bar.day for bar in bars], first)
             if begin >= len(bars):
                 raise ValueError("No session in the period")
             costs, brokers = _brokers(
-                ticks, first, last, spread, slippage, financing_rate
+                ticks, first, last, spread, slippage, financing_rate, intraday
             )
             money = Decimal(str(capital))
             context = getattr(chosen, "context", None)
@@ -688,6 +725,8 @@ def backtest(
                 stop_loss=limits.get("stop_loss"),
                 take_profit=limits.get("take_profit"),
                 max_drawdown=limits.get("max_drawdown"),
+                max_daily_loss=limits.get("max_daily_loss"),
+                flat_overnight=flat_overnight,
             )
             result = replay(bars, begin, chosen, broker, money, risk, context)
             reference = replay(bars, begin, BuyAndHold(1), broker, money)
@@ -700,14 +739,16 @@ def backtest(
         "period": {
             "from": bars[begin].day,
             "to": bars[-1].day,
-            "sessions": len(bars) - begin,
+            "sessions": sum(bar.last_of_session for bar in bars[begin:]),
+            **({"bars": len(bars) - begin} if horizon == "h4" else {}),
         },
         "costs": {
             "spread": spread,
             **{k: v for k, v in vars(costs).items() if k != "spread"},
         },
+        "horizon": horizon,
         "capital": money,
-        "risk_limits": limits,
+        "risk_limits": limits | ({"flat_overnight": True} if flat_overnight else {}),
         "strategy_metrics": _summary(result, money),
         "one_ounce_metrics": _summary(reference, money),
     }
@@ -723,7 +764,8 @@ def backtest(
         ("strategy", Text.assemble((strategy, NAME), "  ", (params, VALUE))),
         (
             "period",
-            f"{period['from']} to {period['to']}, {period['sessions']} sessions",
+            f"{period['from']} to {period['to']}, {period['sessions']} sessions"
+            + (f", {period['bars']} four-hour bars" if horizon == "h4" else ""),
         ),
         (
             "costs",
@@ -731,12 +773,15 @@ def backtest(
         ),
         ("capital", f"{money:,.0f} USD"),
     ]
-    if limits:
+    if limits or flat_overnight:
         text = ", ".join(f"{k.replace('_', ' ')} {v:.1%}" for k, v in limits.items())
-        rows.append(("risk", text))
+        text += (", " if limits else "") + ("flat overnight" if flat_overnight else "")
+        rows.append(("risk", text.removesuffix(", ")))
     console.print(_panel(_fields(rows), "Backtest"))
     metrics = _table("", "Strategy", "One ounce", right=("Strategy", "One ounce"))
     for key, (label, unit) in METRICS.items():
+        if key not in report["strategy_metrics"]:  # the drawdown of intraday bars
+            continue
         mine, other = report["strategy_metrics"][key], report["one_ounce_metrics"][key]
         if key == "return_pct":
             metrics.add_row(

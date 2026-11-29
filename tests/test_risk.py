@@ -16,6 +16,7 @@ import pytest
 from fakes import FlatBroker, daily_bars
 
 from trading_framework.application.backtest import replay
+from trading_framework.domain.metrics import performance, trade_results
 from trading_framework.domain.risk import RiskManager
 
 # ///////////////////////////////////////////////////////////////
@@ -115,3 +116,10 @@ def test_drawdown_limit_halts_until_the_end_of_the_run():
 def test_manual_kill_switch_opens_nothing():
     result = run([100, 100, 101], scripted(1, 1), halted=True)
     assert actions(result) == [("hold", "kill switch"), ("hold", "kill switch")]
+
+
+def test_a_forced_exit_counts_as_a_round_trip():
+    # Bought at 100, stopped out at the open of 93: one round trip of -7 USD.
+    result = run([100, 100, 94, 93, 92], scripted(1, 1, 1, 1), stop_loss=D("0.05"))
+    assert performance(result["journal"], D(1000))["round_trips"] == 1
+    assert trade_results(result["journal"], D(1000)) == [D(-7)]

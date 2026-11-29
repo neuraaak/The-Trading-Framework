@@ -1,0 +1,67 @@
+{
+  "period": [
+    "2020-01-02",
+    "2025-12-31"
+  ],
+  "costs": {
+    "spread": "0.40",
+    "slippage": "0.10",
+    "commission": "0",
+    "annual_financing": "0.0692"
+  },
+  "R2_bars": {
+    "cut_bars": 10794,
+    "windows": 9600,
+    "windows_per_year": {
+      "2020": 1604,
+      "2021": 1599,
+      "2022": 1599,
+      "2023": 1593,
+      "2024": 1606,
+      "2025": 1599
+    },
+    "same_counts_as_horizons": true,
+    "same_bars_as_whole_windows": true,
+    "met": true
+  },
+  "R3_buy_and_hold": {
+    "first_open": [
+      "1518.4550",
+      "1518.4550"
+    ],
+    "last_close": [
+      "4319.1905",
+      "4319.1905"
+    ],
+    "entry_fill": [
+      "1518.68855",
+      "1518.68855"
+    ],
+    "exit_fill": [
+      "4318.5041",
+      "4318.5041"
+    ],
+    "met": true
+  },
+  "R4_carry": {
+    "nights": [
+      2190,
+      2190
+    ],
+    "carry_usd": [
+      "909.98",
+      "909.72"
+    ],
+    "relative_gap": "0.00028",
+    "met": true
+  },
+  "R5_flat_overnight": {
+    "session_closes": 1500,
+    "held_at_a_session_close": 0,
+    "carry_usd": "0",
+    "met": true
+  },
+  "R7_determinism": {
+    "met": true
+  }
+}

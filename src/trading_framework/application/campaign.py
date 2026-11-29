@@ -29,6 +29,7 @@ from trading_framework.domain.metrics import (
     financing,
     performance,
     risk_adjusted,
+    session_closes,
     trade_statistics,
 )
 from trading_framework.domain.strategies import BuyAndHold
@@ -56,7 +57,7 @@ def summary(result: dict[str, Any], capital: Decimal = CAPITAL) -> dict[str, Any
         **exposure(journal),
         "financing_usd": financing(journal),
         # Each fold is one calendar year: its sessions are the yearly count.
-        **risk_adjusted(journal, capital, len(journal)),
+        **risk_adjusted(journal, capital, len(session_closes(journal))),
         **trade_statistics(journal, capital),
     }
 

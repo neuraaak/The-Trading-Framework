@@ -6,20 +6,21 @@ The risk manager is independent from the prediction models and the strategy engi
 
 ## Risk mechanisms
 
-| Mechanism                                     | Status                                                                                                          |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Limit on financial exposure                   | Delivered: a maximum position, one ounce in the studies                                                         |
-| No leverage, no short selling                 | Delivered: orders the cash cannot pay and short sales are refused                                               |
-| Spread and slippage accounting                | Delivered in the simulator; measured spread by default                                                          |
-| Position sizing                               | Planned, with the first candidate for paper trading; one ounce until then                                       |
-| Stop-loss and take-profit                     | Delivered: checked on each close, exit at the next open; see the [risk manager](../workstreams/risk-manager.md) |
-| Daily loss limit                              | Planned, with the intraday replay on four-hour bars: with daily decisions it would only repeat a stop           |
-| Drawdown control                              | Delivered: a drawdown limit of the account engages the kill switch                                              |
-| Volatility control                            | Planned, with the first candidate for paper trading                                                             |
-| Limit on the number of positions              | Planned, with several strategies at once                                                                        |
-| Protection against duplicated orders          | Planned, with the broker connectors                                                                             |
-| Position reconciliation after an interruption | Planned, with the broker connectors                                                                             |
-| Manual and automatic kill switch              | Delivered for the replay; its manual command comes with the PAPER mode                                          |
+| Mechanism                                     | Status                                                                                                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Limit on financial exposure                   | Delivered: a maximum position, one ounce in the studies                                                                                                                   |
+| No leverage, no short selling                 | Delivered: orders the cash cannot pay and short sales are refused                                                                                                         |
+| Spread and slippage accounting                | Delivered in the simulator; measured spread by default                                                                                                                    |
+| Position sizing                               | Planned, with the first candidate for paper trading; one ounce until then                                                                                                 |
+| Stop-loss and take-profit                     | Delivered: checked on each close, exit at the next open; see the [risk manager](../workstreams/risk-manager.md)                                                           |
+| Daily loss limit                              | Delivered: a loss from the last close of the previous session exits at the next open until the session ends; see the [intraday replay](../workstreams/intraday-replay.md) |
+| Flat overnight                                | Delivered: exit at the close of the last bar of each session, so day trading pays no carry                                                                                |
+| Drawdown control                              | Delivered: a drawdown limit of the account engages the kill switch                                                                                                        |
+| Volatility control                            | Planned, with the first candidate for paper trading                                                                                                                       |
+| Limit on the number of positions              | Planned, with several strategies at once                                                                                                                                  |
+| Protection against duplicated orders          | Planned, with the broker connectors                                                                                                                                       |
+| Position reconciliation after an interruption | Planned, with the broker connectors                                                                                                                                       |
+| Manual and automatic kill switch              | Delivered for the replay; its manual command comes with the PAPER mode                                                                                                    |
 
 Every refusal is logged with its reason in the decision journal.
 

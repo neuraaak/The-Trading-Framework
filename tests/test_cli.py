@@ -39,13 +39,16 @@ def tick(day, clock, bid):
     return f"{day:%Y.%m.%d} {clock};{bid + 0.3:.3f};{bid:.3f};0.00012;0.00012"
 
 
-def export(folder, first=FIRST, last=LAST):
-    """Two ticks a day on a wave around 2,000 USD, framed by one tick on each side."""
+def export(folder, first=FIRST, last=LAST, times=("00:00:00.500", "23:59:00.000")):
+    """Ticks at `times` each day on a wave around 2,000 USD, framed by one tick on
+    each side.
+    """
     days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
     lines = [tick(first - timedelta(days=1), "23:59:59.000", 2000)]
     for i, day in enumerate(days):
-        lines.append(tick(day, "00:00:00.500", 2000 + 20 * math.sin(i / 5)))
-        lines.append(tick(day, "23:59:00.000", 2000 + 20 * math.sin((i + 0.5) / 5)))
+        for k, at in enumerate(times):
+            wave = 2000 + 20 * math.sin((i + k / len(times)) / 5)
+            lines.append(tick(day, at, wave))
     lines.append(tick(last + timedelta(days=1), "00:00:00.000", 2000))
     folder.mkdir(exist_ok=True)
     (folder / "export.csv").write_text(
@@ -259,3 +262,27 @@ def test_backtest_rejects_a_grid():
     )
     assert result.exit_code == 1
     assert "grid is for walk-forward" in result.output
+
+
+def test_backtest_on_four_hour_bars_holds_nothing_overnight(monkeypatch, tmp_path):
+    # A daily pause from 22:00 to 23:00, so that each day ends a session.
+    monkeypatch.setenv("TTF_DATA_HOME", str(tmp_path))
+    export(tmp_path / "jforex", times=("00:00:00.500", "21:59:00.000", "23:00:00.000"))
+    assert runner.invoke(app, ["data", "import", "jforex"]).exit_code == 0
+    arguments = [
+        "backtest",
+        "buy-and-hold",
+        "--from",
+        "2024-02-01",
+        "--to",
+        "2024-03-31",
+    ]
+    options = ["--horizon", "h4", "--flat-overnight", "--json", "--journal"]
+    report = json.loads(runner.invoke(app, [*arguments, *options]).output)
+    assert report["horizon"] == "h4"
+    assert report["risk_limits"] == {"flat_overnight": True}
+    assert report["period"]["bars"] > report["period"]["sessions"]
+    assert "max_drawdown_bars_pct" in report["strategy_metrics"]
+    closes = [line for line in report["journal"] if line["session_close"]]
+    assert all(float(line["position"]) == 0 for line in closes)
+    assert float(report["strategy_metrics"]["financing_usd"]) == 0

@@ -50,7 +50,9 @@ def replay(
 
     Every order goes through the risk veto before reaching the broker, and the
     risk limits may force the target to 0; `risk` then logs their reason. `context`
-    adds to the journal indicators computed on the same closed sessions.
+    adds to the journal indicators computed on the same closed sessions. Carry is
+    charged from the last bar of a session to the next one; an intraday line also
+    carries `time` and `session_close`.
     """
     if not 1 <= start < len(bars):
         raise ValueError(
@@ -81,8 +83,10 @@ def replay(
             order["reason"] = reason
         bought = order["price"] if order["action"] == "buy" else None
         guard.opened(portfolio.position, bought)
+        last = i == len(bars) - 1
         line = {
             "date": bar.day,
+            **({} if bar.time is None else {"time": bar.time}),
             "previous_close": history[-1].close,
             **(context(history) if context else {}),
             "target": wanted,
@@ -91,15 +95,20 @@ def replay(
             "order": order,
             "cash_after_open": portfolio.cash,
         }
-        if i == len(bars) - 1:
+        if last:
             line["liquidation"] = adjust(0, bar, Timing.CLOSE)
-        elif portfolio.position:
+        elif bar.last_of_session and portfolio.position and risk.flat_overnight:
+            line["liquidation"] = adjust(0, bar, Timing.CLOSE) | {
+                "reason": "flat overnight"
+            }
+            guard.opened(portfolio.position, None)
+        elif bar.last_of_session and portfolio.position:
             carry = broker.carry(portfolio.position, bar, bars[i + 1].day)
             if carry:  # key left out without carry, so cost-free journals stay lean
                 line["financing"] = carry
                 portfolio.charge(carry)
         value = portfolio.value(bar.close)
-        guard.closed(bar.close, value)
+        guard.closed(bar.close, value, bar.last_of_session)
         journal.append(
             line
             | {
@@ -108,6 +117,11 @@ def replay(
                 "cash": portfolio.cash,
                 "value": value,
             }
+            | (
+                {}
+                if bar.time is None
+                else {"session_close": bar.last_of_session or last}
+            )
         )
     return {**performance(journal, capital), "journal": journal}
 

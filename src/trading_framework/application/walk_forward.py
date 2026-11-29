@@ -20,7 +20,11 @@ from typing import Any
 from trading_framework.application.backtest import CAPITAL, Context, replay
 from trading_framework.application.ports import BarSource, Broker
 from trading_framework.domain.market import Bar
-from trading_framework.domain.metrics import risk_adjusted, trade_statistics
+from trading_framework.domain.metrics import (
+    risk_adjusted,
+    session_closes,
+    trade_statistics,
+)
 from trading_framework.domain.risk import RiskManager
 from trading_framework.domain.strategies import BuyAndHold, Strategy
 
@@ -80,7 +84,9 @@ def grid_selector(
             journal = replay(training, warmup, candidate, broker, capital)["journal"]
             if trade_statistics(journal, capital)["trades"] < min_trades:
                 continue
-            sharpe = risk_adjusted(journal, capital, len(journal))["sharpe"]
+            sharpe = risk_adjusted(journal, capital, len(session_closes(journal)))[
+                "sharpe"
+            ]
             if sharpe is not None and (best_sharpe is None or sharpe > best_sharpe):
                 best, best_sharpe = candidate, sharpe
         return best
