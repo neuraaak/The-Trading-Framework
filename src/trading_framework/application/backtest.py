@@ -48,7 +48,8 @@ def replay(
 ) -> dict[str, Any]:
     """Replay `strategy` from `bars[start]` to the end, final liquidation included.
 
-    Every order goes through the risk veto before reaching the broker. `context`
+    Every order goes through the risk veto before reaching the broker, and the
+    risk limits may force the target to 0; `risk` then logs their reason. `context`
     adds to the journal indicators computed on the same closed sessions.
     """
     if not 1 <= start < len(bars):
@@ -56,6 +57,7 @@ def replay(
             "One previous close and at least one test session are required"
         )
     portfolio = Portfolio(capital)
+    guard = risk.guard(capital)
     journal = []
 
     def adjust(target: Quantity, bar: Bar, timing: Timing) -> dict[str, Any]:
@@ -72,14 +74,21 @@ def replay(
 
     for i in range(start, len(bars)):
         bar, history = bars[i], bars[:i]
-        target = strategy(history)
+        wanted = strategy(history)
+        target, reason = guard.target(wanted)
+        order = adjust(target, bar, Timing.OPEN)
+        if reason and order["action"] != "hold":
+            order["reason"] = reason
+        bought = order["price"] if order["action"] == "buy" else None
+        guard.opened(portfolio.position, bought)
         line = {
             "date": bar.day,
             "previous_close": history[-1].close,
             **(context(history) if context else {}),
-            "target": target,
+            "target": wanted,
+            **({"risk": reason} if reason else {}),
             "open": bar.open,
-            "order": adjust(target, bar, Timing.OPEN),
+            "order": order,
             "cash_after_open": portfolio.cash,
         }
         if i == len(bars) - 1:
@@ -89,13 +98,15 @@ def replay(
             if carry:  # key left out without carry, so cost-free journals stay lean
                 line["financing"] = carry
                 portfolio.charge(carry)
+        value = portfolio.value(bar.close)
+        guard.closed(bar.close, value)
         journal.append(
             line
             | {
                 "close": bar.close,
                 "position": portfolio.position,
                 "cash": portfolio.cash,
-                "value": portfolio.value(bar.close),
+                "value": value,
             }
         )
     return {**performance(journal, capital), "journal": journal}

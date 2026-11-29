@@ -150,6 +150,29 @@ def test_backtest_reports_the_strategy_and_one_ounce():
     assert "moving_average_5" in text
 
 
+@pytest.mark.usefixtures("home")
+def test_backtest_applies_the_risk_limits_to_the_strategy_only():
+    arguments = [
+        "backtest",
+        "buy-and-hold",
+        "--from",
+        "2024-02-01",
+        "--to",
+        "2024-03-31",
+    ]
+    limits = ["--stop-loss", "0.0001", "--take-profit", "0.0001"]
+    report = json.loads(
+        runner.invoke(app, [*arguments, *limits, "--json", "--journal"]).output
+    )
+    assert report["risk_limits"] == {"stop_loss": "0.0001", "take_profit": "0.0001"}
+    reasons = {line.get("risk") for line in report["journal"]} - {None}
+    assert reasons <= {"stop-loss", "take-profit"}
+    assert reasons  # a 0.01 % limit is crossed within two months
+    assert report["one_ounce_metrics"]["round_trips"] == 1
+    text = runner.invoke(app, [*arguments, *limits, "--journal"]).output
+    assert "risk" in text
+
+
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [

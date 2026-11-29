@@ -46,6 +46,7 @@ from trading_framework.domain.metrics import (
     risk_adjusted,
     trade_statistics,
 )
+from trading_framework.domain.risk import RiskManager
 from trading_framework.domain.strategies import BuyAndHold, MeanReversion, MovingAverage
 from trading_framework.infrastructure.data.home import data_home
 from trading_framework.infrastructure.data.jforex import (
@@ -86,6 +87,7 @@ JOURNAL_KEYS = {
     "cash_after_open",
     "liquidation",
     "financing",
+    "risk",
     "close",
     "position",
     "cash",
@@ -151,6 +153,25 @@ FinancingOption = Annotated[
     float, typer.Option("--financing", help="Annual rate on the position held.")
 ]
 CapitalOption = Annotated[float, typer.Option(help="Fictitious USD.")]
+StopLossOption = Annotated[
+    float | None,
+    typer.Option(
+        min=0, help="Exit at the next open after a close this share below the entry."
+    ),
+]
+TakeProfitOption = Annotated[
+    float | None,
+    typer.Option(
+        min=0, help="Exit at the next open after a close this share above the entry."
+    ),
+]
+DrawdownOption = Annotated[
+    float | None,
+    typer.Option(
+        min=0,
+        help="Kill switch for the rest of the run past this drawdown of the account.",
+    ),
+]
 
 console = Console(highlight=False)
 errors = Console(stderr=True, highlight=False)
@@ -622,6 +643,9 @@ def backtest(
     slippage: SlippageOption = 0.10,
     financing_rate: FinancingOption = FINANCING,
     capital: CapitalOption = float(CAPITAL),
+    stop_loss: StopLossOption = None,
+    take_profit: TakeProfitOption = None,
+    max_drawdown: DrawdownOption = None,
     journal: Annotated[
         bool, typer.Option("--journal", help="Also show every decision.")
     ] = False,
@@ -631,8 +655,15 @@ def backtest(
     """Backtest a strategy on the local store, next to buy-and-hold of one ounce.
 
     BACKTEST mode only: simulated fills at the open, liquidation at the last close.
+    The risk limits apply to the strategy, never to the reference.
     """
     chosen, values = _strategy(strategy, param or [])
+    limits = {
+        "stop_loss": stop_loss,
+        "take_profit": take_profit,
+        "max_drawdown": max_drawdown,
+    }
+    limits = {k: Decimal(str(v)) for k, v in limits.items() if v is not None}
     first, last = start.date(), end.date()
     store = _store(store)
     pinned = load_lock(lock_of(store))
@@ -653,7 +684,12 @@ def backtest(
             money = Decimal(str(capital))
             context = getattr(chosen, "context", None)
             broker = brokers["main"]
-            result = replay(bars, begin, chosen, broker, money, context=context)
+            risk = RiskManager(
+                stop_loss=limits.get("stop_loss"),
+                take_profit=limits.get("take_profit"),
+                max_drawdown=limits.get("max_drawdown"),
+            )
+            result = replay(bars, begin, chosen, broker, money, risk, context)
             reference = replay(bars, begin, BuyAndHold(1), broker, money)
     except (InvalidOperation, ValueError) as error:
         raise _fail(error) from error
@@ -671,6 +707,7 @@ def backtest(
             **{k: v for k, v in vars(costs).items() if k != "spread"},
         },
         "capital": money,
+        "risk_limits": limits,
         "strategy_metrics": _summary(result, money),
         "one_ounce_metrics": _summary(reference, money),
     }
@@ -694,6 +731,9 @@ def backtest(
         ),
         ("capital", f"{money:,.0f} USD"),
     ]
+    if limits:
+        text = ", ".join(f"{k.replace('_', ' ')} {v:.1%}" for k, v in limits.items())
+        rows.append(("risk", text))
     console.print(_panel(_fields(rows), "Backtest"))
     metrics = _table("", "Strategy", "One ounce", right=("Strategy", "One ounce"))
     for key, (label, unit) in METRICS.items():

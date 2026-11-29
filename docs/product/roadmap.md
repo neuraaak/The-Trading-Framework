@@ -8,22 +8,22 @@ The roadmap has seven phases. Phases may overlap: a later phase can start before
 
 Goal: simulate a strategy honestly, from the market data to the net result after costs.
 
-| #   | Delivery                                                                                                                                                                                                                                                 | Version |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1.1 | [Framework foundations](../workstreams/foundations.md): hexagonal layers, simulator, risk manager veto, 20 moving average and buy-and-hold, [first backtests](../workstreams/first-backtest.md), [gold CFD cost assumption](../workstreams/cfd-costs.md) | 0.1.0   |
-| 1.2 | [Performance metrics](../workstreams/metrics.md): Sharpe, Sortino, win rate, profit factor, expectancy                                                                                                                                                   | 0.3.0   |
-| 1.3 | [Mean reversion](../workstreams/mean-reversion.md), a second deterministic family                                                                                                                                                                        | 0.5.0   |
-| 1.4 | [Tick data import](../workstreams/tick-data.md) from JForex exports                                                                                                                                                                                      | 0.6.0   |
-| 1.5 | [Local data folder and yearly tick import](../guides/jforex-tick-data.md)                                                                                                                                                                                | 0.7.0   |
-| 1.6 | Local tick lock and the 2020–2025 tick store                                                                                                                                                                                                             | 0.8.0   |
-| 1.7 | [Walk-forward replay on tick data](../workstreams/tick-replay.md): the tick store becomes the source                                                                                                                                                     | 0.10.0  |
-| 1.8 | [Measured spread](../workstreams/measured-spread.md): the spread of the fill minute becomes the default cost                                                                                                                                             | 0.11.0  |
-| 1.9 | [Instrument decision](../workstreams/instrument-decision.md): the gold CFD stays, on documented conditions; 6.92 % carry by default                                                                                                                      | 0.17.0  |
+| #    | Delivery                                                                                                                                                                                                                                                 | Version |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1.1  | [Framework foundations](../workstreams/foundations.md): hexagonal layers, simulator, risk manager veto, 20 moving average and buy-and-hold, [first backtests](../workstreams/first-backtest.md), [gold CFD cost assumption](../workstreams/cfd-costs.md) | 0.1.0   |
+| 1.2  | [Performance metrics](../workstreams/metrics.md): Sharpe, Sortino, win rate, profit factor, expectancy                                                                                                                                                   | 0.3.0   |
+| 1.3  | [Mean reversion](../workstreams/mean-reversion.md), a second deterministic family                                                                                                                                                                        | 0.5.0   |
+| 1.4  | [Tick data import](../workstreams/tick-data.md) from JForex exports                                                                                                                                                                                      | 0.6.0   |
+| 1.5  | [Local data folder and yearly tick import](../guides/jforex-tick-data.md)                                                                                                                                                                                | 0.7.0   |
+| 1.6  | Local tick lock and the 2020–2025 tick store                                                                                                                                                                                                             | 0.8.0   |
+| 1.7  | [Walk-forward replay on tick data](../workstreams/tick-replay.md): the tick store becomes the source                                                                                                                                                     | 0.10.0  |
+| 1.8  | [Measured spread](../workstreams/measured-spread.md): the spread of the fill minute becomes the default cost                                                                                                                                             | 0.11.0  |
+| 1.9  | [Instrument decision](../workstreams/instrument-decision.md): the gold CFD stays, on documented conditions; 6.92 % carry by default                                                                                                                      | 0.17.0  |
+| 1.10 | [Risk manager](../workstreams/risk-manager.md): stop-loss, take-profit, drawdown limit and kill switch, checked on the closes                                                                                                                            | 0.18.0  |
 
 Planned:
 
 - **Horizons:** confirm the horizons studied; daily decisions so far.
-- **Complete risk manager:** position sizing, stop-loss and take-profit, daily loss limit, drawdown and volatility control, kill switch; see [risk](risk.md).
 
 ## Phase 2: quantitative research
 
