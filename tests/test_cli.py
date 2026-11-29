@@ -176,3 +176,63 @@ def test_backtest_outside_the_store_is_an_error():
     result = runner.invoke(app, ["backtest", "buy-and-hold", *period])
     assert result.exit_code == 1
     assert "ttf data status" in result.output
+
+
+@pytest.fixture(scope="module")
+def two_years(tmp_path_factory):
+    """`--store` of a store holding 2023 and 2024: one training year, one test year.
+
+    Built once for the module: importing two years of days takes a while.
+    """
+    folder = tmp_path_factory.mktemp("two-years")
+    export(folder / "jforex", date(2023, 1, 1), date(2024, 12, 31))
+    store = folder / "XAUUSD"
+    imported = ["data", "import", "jforex", "--exports", str(folder / "jforex")]
+    assert runner.invoke(app, [*imported, "--store", str(store)]).exit_code == 0
+    return ["--store", str(store)]
+
+
+def test_walk_forward_of_a_fixed_strategy(two_years):
+    arguments = ["walk-forward", "moving-average", "-p", "window=5"]
+    years = ["--from-year", "2024", "--to-year", "2024", *two_years]
+    report = json.loads(runner.invoke(app, [*arguments, *years, "--json"]).output)
+    assert [fold["year"] for fold in report["scenarios"]["main"]["folds"]] == [2024]
+    assert report["met"]["S8"] is None  # nothing fitted
+    assert report["verdict"] in {"pass", "fail", "inconclusive"}
+    text = runner.invoke(app, [*arguments, *years]).output
+    assert "Folds at main costs" in text
+    assert "Verdict" in text
+
+
+def test_walk_forward_of_a_grid_selects_and_measures_s8(two_years):
+    arguments = ["walk-forward", "moving-average", "-p", "window=3,5"]
+    years = ["--from-year", "2024", "--to-year", "2024", *two_years]
+    report = json.loads(runner.invoke(app, [*arguments, *years, "--json"]).output)
+    assert report["grid"] == [{"window": 3}, {"window": 5}]
+    [fold] = report["scenarios"]["main"]["folds"]
+    assert fold["selected"] in {"window=3", "window=5", "flat: no eligible candidate"}
+    assert "S8_test_over_training" in report["scenarios"]["main"]["criteria"]
+    assert "Selected" in runner.invoke(app, [*arguments, *years]).output
+
+
+@pytest.mark.parametrize(
+    ("years", "message"),
+    [
+        (["--from-year", "2024", "--to-year", "2023"], "comes before"),
+        (["--from-year", "2023", "--to-year", "2024"], "beyond the store"),
+    ],
+)
+def test_walk_forward_rejects_folds_outside_the_store(two_years, years, message):
+    result = runner.invoke(app, ["walk-forward", "buy-and-hold", *years, *two_years])
+    assert result.exit_code == 1
+    assert message in result.output
+
+
+@pytest.mark.usefixtures("home")
+def test_backtest_rejects_a_grid():
+    period = ["--from", "2024-02-01", "--to", "2024-03-31"]
+    result = runner.invoke(
+        app, ["backtest", "moving-average", "-p", "window=3,5", *period]
+    )
+    assert result.exit_code == 1
+    assert "grid is for walk-forward" in result.output

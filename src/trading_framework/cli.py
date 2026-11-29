@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import fields
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from itertools import product
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -30,6 +31,14 @@ from rich.text import Text
 
 # Local
 from trading_framework.application.backtest import CAPITAL, replay
+from trading_framework.application.campaign import (
+    campaign,
+    checks,
+    criteria,
+    thresholds,
+    verdict,
+)
+from trading_framework.application.walk_forward import grid_selector, yearly_folds
 from trading_framework.domain.metrics import (
     exposure,
     financing,
@@ -63,6 +72,7 @@ STRATEGIES = {
     "buy-and-hold": BuyAndHold,
 }
 HISTORY_DAYS = 400  # calendar days loaded before --from, to warm the indicators
+STRESS = Decimal("1.5")  # spread and financing factor of the stress costs
 DATE = ["%Y-%m-%d"]
 # Keys every journal line may carry; the others come from the strategy's context.
 JOURNAL_KEYS = {
@@ -95,6 +105,17 @@ METRICS = {
     "profit_factor": ("Profit factor", ""),
     "expectancy_usd": ("Expectancy", "USD"),
 }
+# Criteria shown by `ttf walk-forward`: code, label, measured key and unit.
+CRITERIA = [
+    ("S1", "Mean return", "S1_mean_return_pct", "%"),
+    ("S2", "Folds ahead of equal exposure", "S2_folds_ahead", ""),
+    ("S3", "Mean gap to equal exposure", "S3_mean_gap_points", "pt"),
+    ("S4", "Drawdown within one ounce", "S4_drawdown_within_one_ounce", ""),
+    ("S5", "Worst fold", "S5_worst_return_pct", "%"),
+    ("S6", "Cost robustness", None, ""),
+    ("S7", "Round trips", "S7_round_trips", ""),
+    ("S8", "Test gap over training gap", "S8_test_over_training", ""),
+]
 ACTIONS = {"buy": "green", "sell": "red", "refusal": "yellow", "liquidation": "magenta"}
 # Same look as Typer's help: rounded dim panels, cyan names, yellow values.
 NAME, VALUE = "bold cyan", "yellow"
@@ -104,6 +125,30 @@ StoreOption = Annotated[
     typer.Option(help="Parquet store.", show_default="<data home>/XAUUSD"),
 ]
 JsonOption = Annotated[bool, typer.Option("--json", help="Print JSON.")]
+StrategyArgument = Annotated[
+    str,
+    typer.Argument(
+        metavar="STRATEGY",
+        help=f"One of {', '.join(STRATEGIES)}; see `ttf strategies`.",
+    ),
+]
+ParamOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--param",
+        "-p",
+        metavar="NAME=VALUE",
+        help="Strategy parameter; repeatable. Comma-separated values make a grid.",
+    ),
+]
+SpreadOption = Annotated[
+    str, typer.Option(help="'measured' in the ticks at each fill, or USD per ounce.")
+]
+SlippageOption = Annotated[float, typer.Option(help="USD per ounce and execution.")]
+FinancingOption = Annotated[
+    float, typer.Option("--financing", help="Annual rate on the position held.")
+]
+CapitalOption = Annotated[float, typer.Option(help="Fictitious USD.")]
 
 console = Console(highlight=False)
 errors = Console(stderr=True, highlight=False)
@@ -165,22 +210,82 @@ def _defaults(name: str) -> dict[str, Any]:
     return {f.name: f.default for f in fields(STRATEGIES[name])}
 
 
-def _strategy(name: str, params: list[str]) -> tuple[Any, dict[str, Any]]:
-    """The strategy `name` with its defaults overridden by NAME=VALUE pairs."""
+def _grid(name: str, params: list[str]) -> list[tuple[Any, dict[str, Any]]]:
+    """Every strategy `name` whose defaults NAME=V1,V2 pairs override: a grid."""
     if name not in STRATEGIES:
         raise _fail(f"Unknown strategy {name!r}; see `ttf strategies`")
-    values = _defaults(name)
+    defaults = _defaults(name)
+    choices: dict[str, list[Any]] = {key: [value] for key, value in defaults.items()}
     for pair in params:
         key, _, raw = pair.partition("=")
-        if key not in values:
-            raise _fail(f"{name} has no parameter {key!r}: {', '.join(values)}")
-        try:
-            value = Decimal(raw)
-        except InvalidOperation:
-            raise _fail(f"{key}: {raw!r} is not a number") from None
-        whole = isinstance(values[key], int) and value == value.to_integral_value()
-        values[key] = int(value) if whole else value
-    return STRATEGIES[name](**values), values
+        if key not in defaults:
+            raise _fail(f"{name} has no parameter {key!r}: {', '.join(defaults)}")
+        choices[key] = []
+        for item in raw.split(","):
+            try:
+                value = Decimal(item)
+            except InvalidOperation:
+                raise _fail(f"{key}: {item!r} is not a number") from None
+            whole = (
+                isinstance(defaults[key], int) and value == value.to_integral_value()
+            )
+            choices[key].append(int(value) if whole else value)
+    grid = [
+        dict(zip(choices, combo, strict=True)) for combo in product(*choices.values())
+    ]
+    return [(STRATEGIES[name](**values), values) for values in grid]
+
+
+def _strategy(name: str, params: list[str]) -> tuple[Any, dict[str, Any]]:
+    """The strategy `name` with its defaults overridden by NAME=VALUE pairs."""
+    grid = _grid(name, params)
+    if len(grid) > 1:
+        raise _fail(
+            "A backtest takes one value per parameter; a grid is for walk-forward"
+        )
+    return grid[0]
+
+
+def _brokers(
+    ticks: JForexTicks,
+    first: date,
+    last: date,
+    spread: str,
+    slippage: float,
+    financing_rate: float,
+) -> tuple[CostModel, dict[str, SimulatedBroker]]:
+    """Main costs, and stress costs with the spread and the financing x 1.5."""
+    try:
+        fixed = SPREAD if spread == "measured" else Decimal(spread)
+    except InvalidOperation:
+        raise _fail(
+            f"--spread: {spread!r} is neither 'measured' nor a number"
+        ) from None
+    try:
+        costs = CostModel(
+            spread=fixed,
+            slippage=Decimal(str(slippage)),
+            annual_financing=Decimal(str(financing_rate)),
+        )
+    except ValueError as error:
+        raise _fail(error) from error
+    spreads = ticks.spreads(first, last) if spread == "measured" else {}
+    stress = CostModel(
+        spread=fixed * STRESS,
+        slippage=costs.slippage,
+        annual_financing=costs.annual_financing * STRESS,
+    )
+    stressed = {day: (o * STRESS, c * STRESS) for day, (o, c) in spreads.items()}
+    return costs, {
+        "main": SimulatedBroker(costs, spreads),
+        "stress": SimulatedBroker(stress, stressed),
+    }
+
+
+def _describe(strategy: Any) -> str:
+    if isinstance(strategy, BuyAndHold) and not strategy.quantity:
+        return "flat: no eligible candidate"
+    return ", ".join(f"{f.name}={getattr(strategy, f.name)}" for f in fields(strategy))
 
 
 def _summary(result: dict[str, Any], capital: Decimal) -> dict[str, Any]:
@@ -207,6 +312,14 @@ def _signed(value: Any, unit: str) -> Text:
     """A return in green when positive, in red when negative."""
     style = "" if value is None or not value else ("green" if value > 0 else "red")
     return Text(_number(value, unit), style=style)
+
+
+def _flag(value: bool | None) -> Text:
+    return Text("yes", "green") if value else Text("no", "red")
+
+
+def _value(value: Any, unit: str) -> RenderableType:
+    return _flag(value) if isinstance(value, bool) else _number(value, unit)
 
 
 def _days(days: list[date]) -> str:
@@ -358,15 +471,140 @@ def list_strategies() -> None:
     console.print(_panel(table, "Strategies"))
 
 
+@app.command("walk-forward", no_args_is_help=True)
+def walk_forward_command(
+    strategy: StrategyArgument,
+    first_year: Annotated[
+        int, typer.Option("--from-year", metavar="YEAR", help="First test year.")
+    ],
+    last_year: Annotated[
+        int, typer.Option("--to-year", metavar="YEAR", help="Last test year.")
+    ],
+    train_years: Annotated[
+        int, typer.Option(min=1, help="Rolling training years before each fold.")
+    ] = 1,
+    param: ParamOption = None,
+    spread: SpreadOption = "measured",
+    slippage: SlippageOption = 0.10,
+    financing_rate: FinancingOption = 0.05,
+    capital: CapitalOption = float(CAPITAL),
+    store: StoreOption = None,
+    as_json: JsonOption = False,
+) -> None:
+    """Walk-forward of a strategy over yearly folds, against the S1 to S8 thresholds.
+
+    With several values for a parameter, each fold selects the best training Sharpe
+    of the grid. Stress costs multiply the spread and the financing by 1.5.
+    """
+    grid = _grid(strategy, param or [])
+    if last_year < first_year:
+        raise _fail("--to-year comes before --from-year")
+    folds = yearly_folds(first_year, last_year, train_years)
+    store = _store(store)
+    pinned = load_lock(lock_of(store))
+    first, last = folds[0].train_start, folds[-1].test_end
+    if not pinned or first < min(pinned) or last > max(pinned):
+        raise _fail(
+            f"The folds and their training need {first} to {last}, beyond the store; "
+            "see `ttf data status`"
+        )
+    ticks = JForexTicks(store, lock_of(store))
+    money = Decimal(str(capital))
+    costs, brokers = _brokers(ticks, first, last, spread, slippage, financing_rate)
+    fitted = len(grid) > 1
+    warmup = max(values.get("window", 0) for _, values in grid)
+    if fitted:
+        select = grid_selector([c for c, _ in grid], brokers["main"], warmup)
+    else:
+        select = lambda _, chosen=grid[0][0]: chosen  # noqa: E731
+    trainer = brokers["main"] if fitted else None
+    try:
+        runs = {}
+        for name, broker in brokers.items():
+            with console.status(f"Replaying the folds at {name} costs…"):
+                runs[name] = campaign(
+                    ticks, folds, select, broker, trainer, warmup, money
+                )
+    except (InvalidOperation, ValueError) as error:
+        raise _fail(error) from error
+    measured = {name: criteria(rows) for name, rows in runs.items()}
+    met = checks(measured["main"], measured["stress"], len(folds))
+    outcome = verdict(measured["main"], measured["stress"], len(folds))
+
+    if as_json:
+        report = {
+            "strategy": strategy,
+            "grid": [values for _, values in grid],
+            "folds": [vars(fold) for fold in folds],
+            "costs": {"spread": spread, **vars(costs), "stress_factor": STRESS},
+            "capital": money,
+            "scenarios": {
+                name: {
+                    "folds": [
+                        {**row, "selected": _describe(row["selected"])} for row in rows
+                    ],
+                    "criteria": measured[name],
+                }
+                for name, rows in runs.items()
+            },
+            "met": met,
+            "verdict": outcome,
+        }
+        print(json.dumps(report, default=str, indent=2))
+        return
+
+    values = {key: dict.fromkeys(v[key] for _, v in grid) for key in grid[0][1]}
+    grid_text = ", ".join(f"{k}={'|'.join(map(str, v))}" for k, v in values.items())
+    plural = "s" if train_years > 1 else ""
+    rows = [
+        ("strategy", Text.assemble((strategy, NAME), "  ", (grid_text, VALUE))),
+        (
+            "folds",
+            f"{first_year} to {last_year}, each trained on the {train_years} "
+            f"year{plural} before it",
+        ),
+        (
+            "costs",
+            f"spread {spread}, slippage {slippage} USD, financing {financing_rate:.1%}"
+            f"; stress x {STRESS}",
+        ),
+        ("capital", f"{money:,.0f} USD a fold"),
+    ]
+    console.print(_panel(_fields(rows), "Walk-forward"))
+    columns = ["Year", *(["Selected"] if fitted else []), "Return", "One ounce"]
+    columns += ["Equal exposure", "Gap", "Round trips"]
+    table = _table(*columns, right=tuple(columns[-5:]))
+    for row in runs["main"]:
+        table.add_row(
+            str(row["year"]),
+            *([_describe(row["selected"])] if fitted else []),
+            _signed(row["strategy"]["return_pct"], "%"),
+            _number(row["one_ounce"]["return_pct"], "%"),
+            _number(row["equal_exposure"]["return_pct"], "%"),
+            _signed(row["gap_points"], "pt"),
+            _number(row["strategy"]["round_trips"]),
+        )
+    console.print(_panel(table, "Folds at main costs"))
+    bars = thresholds(len(folds))
+    table = _table(
+        "", "Criterion", "Main", "Stress", "Threshold", "Met", right=("Main", "Stress")
+    )
+    for code, label, key, unit in CRITERIA:
+        if met[code] is None:
+            continue
+        cells = [
+            _value(measured[name].get(key), unit) if key else Text("")
+            for name in ("main", "stress")
+        ]
+        table.add_row(Text(code, NAME), label, *cells, bars[code], _flag(met[code]))
+    console.print(_panel(table, "Criteria"))
+    style = {"pass": "green", "fail": "red"}.get(outcome, "yellow")
+    console.print(_panel(Text(outcome, style=f"bold {style}"), "Verdict", style))
+
+
 @app.command("backtest", no_args_is_help=True)
 def backtest(
-    strategy: Annotated[
-        str,
-        typer.Argument(
-            metavar="STRATEGY",
-            help=f"One of {', '.join(STRATEGIES)}; see `ttf strategies`.",
-        ),
-    ],
+    strategy: StrategyArgument,
     start: Annotated[
         datetime,
         typer.Option(
@@ -377,26 +615,11 @@ def backtest(
         datetime,
         typer.Option("--to", formats=DATE, metavar="YYYY-MM-DD", help="Last day."),
     ],
-    param: Annotated[
-        list[str] | None,
-        typer.Option(
-            "--param",
-            "-p",
-            metavar="NAME=VALUE",
-            help="Strategy parameter; repeatable.",
-        ),
-    ] = None,
-    spread: Annotated[
-        str,
-        typer.Option(help="'measured' in the ticks at each fill, or USD per ounce."),
-    ] = "measured",
-    slippage: Annotated[
-        float, typer.Option(help="USD per ounce and execution.")
-    ] = 0.10,
-    financing_rate: Annotated[
-        float, typer.Option("--financing", help="Annual rate on the position held.")
-    ] = 0.05,
-    capital: Annotated[float, typer.Option(help="Fictitious USD.")] = float(CAPITAL),
+    param: ParamOption = None,
+    spread: SpreadOption = "measured",
+    slippage: SlippageOption = 0.10,
+    financing_rate: FinancingOption = 0.05,
+    capital: CapitalOption = float(CAPITAL),
     journal: Annotated[
         bool, typer.Option("--journal", help="Also show every decision.")
     ] = False,
@@ -414,13 +637,6 @@ def backtest(
     if not pinned or first < min(pinned) or last > max(pinned):
         raise _fail("The period is not in the store; see `ttf data status`")
     ticks = JForexTicks(store, lock_of(store))
-    measured = spread == "measured"
-    try:
-        fixed = SPREAD if measured else Decimal(spread)
-    except InvalidOperation:
-        raise _fail(
-            f"--spread: {spread!r} is neither 'measured' nor a number"
-        ) from None
     try:
         with console.status("Replaying…"):
             bars = ticks.bars(
@@ -429,15 +645,12 @@ def backtest(
             begin = bisect_left([bar.day for bar in bars], first)
             if begin >= len(bars):
                 raise ValueError("No session in the period")
-            costs = CostModel(
-                spread=fixed,
-                slippage=Decimal(str(slippage)),
-                annual_financing=Decimal(str(financing_rate)),
+            costs, brokers = _brokers(
+                ticks, first, last, spread, slippage, financing_rate
             )
-            spreads = ticks.spreads(first, last) if measured else {}
-            broker = SimulatedBroker(costs, spreads)
             money = Decimal(str(capital))
             context = getattr(chosen, "context", None)
+            broker = brokers["main"]
             result = replay(bars, begin, chosen, broker, money, context=context)
             reference = replay(bars, begin, BuyAndHold(1), broker, money)
     except (InvalidOperation, ValueError) as error:

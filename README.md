@@ -49,12 +49,18 @@ ttf data status         # period, sessions, missing days and size of the store
 ttf data verify         # stored tick days against their fingerprints in the lock
 ttf strategies          # strategies and their default parameters
 ttf backtest mean-reversion -p window=50 -p entry=1.5 --from 2024-01-01 --to 2025-12-31
+ttf walk-forward mean-reversion -p window=10,20,50 -p entry=1.0,1.5,2.0 --from-year 2021 --to-year 2025
 ```
 
 `ttf backtest` compares the strategy with buy-and-hold of one ounce, at the spread
 measured in the ticks by default. `--journal` adds every decision, with its
 indicators and the risk manager's refusals; `--json` prints machine-readable
 output.
+
+`ttf walk-forward` replays yearly folds against buy-and-hold of one ounce and at
+equal exposure, at main and stress costs, and checks the S1 to S8 thresholds of
+the [walk-forward validation](docs/workstreams/walk-forward.md). Comma-separated
+values make a grid: each fold then selects the best training Sharpe.
 
 ## Documentation
 
