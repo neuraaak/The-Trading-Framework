@@ -18,10 +18,11 @@ Goal: simulate a strategy honestly, from the market data to the net result after
 | 1.6 | Local tick lock and the 2020–2025 tick store                                                                                                                                                                                                             | 0.8.0   |
 | 1.7 | [Walk-forward replay on tick data](../workstreams/tick-replay.md): the tick store becomes the source                                                                                                                                                     | 0.10.0  |
 | 1.8 | [Measured spread](../workstreams/measured-spread.md): the spread of the fill minute becomes the default cost                                                                                                                                             | 0.11.0  |
+| 1.9 | [Instrument decision](../workstreams/instrument-decision.md): the gold CFD stays, on documented conditions; 6.92 % carry by default                                                                                                                      | 0.17.0  |
 
 Planned:
 
-- **Instrument and horizons:** decide between CFD, future or spot exposure, which sets the costs and the financing. Confirm the horizons studied.
+- **Horizons:** confirm the horizons studied; daily decisions so far.
 - **Complete risk manager:** position sizing, stop-loss and take-profit, daily loss limit, drawdown and volatility control, kill switch; see [risk](risk.md).
 
 ## Phase 2: quantitative research

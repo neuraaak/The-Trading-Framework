@@ -1,0 +1,32 @@
+{
+  "experiment": "instrument-decision",
+  "workstream": "docs/workstreams/instrument-decision.md",
+  "script": {
+    "path": "experiments/instrument_decision.py",
+    "sha256": "5dae1bfc71724095a7411c84f39903dcd97aa6654536607023237e906c8b514e"
+  },
+  "arguments": [
+    "{data}",
+    "{ticks}",
+    "{archives}/measured-spread.json"
+  ],
+  "data": {
+    "ev-xauusd-2019.json.gz": "5376d05f110cf9f4e9871e27d2e1de8975a5d33d8793dcbf0c158fe61854ed77"
+  },
+  "ticks": {
+    "from": "2020-01-01",
+    "to": "2025-12-31",
+    "days": 2192,
+    "lock_sha256": "288b7707af932099ecccfae6df024cef3ff081f91f7248744d3b8da8173f10e9"
+  },
+  "seed": null,
+  "archive": {
+    "path": "docs/workstreams/instrument-decision.json",
+    "sha256": "d0da39fbfc89114ad9a75d19b5181003d90114020d393ff66e638fd2e54c325c"
+  },
+  "recorded_with": {
+    "framework_version": "0.17.0",
+    "python": "3.14.1",
+    "uv_lock_sha256": "b27a0917ed17650b7f390febd5b729b11182877c1a22d2347d571e3661971122"
+  }
+}

@@ -1,0 +1,93 @@
+# ///////////////////////////////////////////////////////////////
+# INSTRUMENT CONDITIONS
+# ///////////////////////////////////////////////////////////////
+# Public conditions read on 29 November 2026 for the instrument decision
+# (docs/workstreams/instrument-decision.md). They are conditions on that date,
+# not a promise of future costs. Rates are yearly shares, spreads and
+# commissions USD for one order of one ounce, `spread` absent = measured tick
+# spread. `evidence` says where each figure comes from when the official page
+# for the entity could not be read.
+
+reference_rate = "0.0392"  # 30-day average SOFR, 12 November 2026
+reference_source = "https://fred.stlouisfed.org/graph?graph_id=1588082"
+
+# /////////////////////////////////////////////////////////////////////
+# C1 — GOLD CFD ON XAU/USD
+# /////////////////////////////////////////////////////////////////////
+
+[brokers.ig-cfd]
+candidate = "C1"
+spread = "0.3"
+commission_share = "0"
+commission_min = "0"
+markup = "0.03"  # reference rate + 3 % for mini contracts, needed for one ounce
+cash_interest = "0"
+E1 = true
+E2 = true
+E3 = true
+sources = [
+    "https://www.ig.com/fr/portail-d-aide/trading-sur-cfd/frais-et-commissions/quels-sont-les-frais-appliques-aux-contrats-cfd-au-comptant",
+    "https://www.ig.com/en/help-and-support/cfds/fees-and-charges/what-are-igs-commodities-mt4-product-details",
+    "https://net-labs.ig.com/gettingstarted",
+]
+evidence = "Markup from the French help page (20 September 2026). Spread 0.3 from IG's product tables of other entities: the French page gives none. REST API and demo gateway from IG Labs. No interest on cash documented."
+
+[brokers.ibkr-cfd]
+candidate = "C1"
+commission_share = "0.00015"
+commission_min = "2"
+markup = "0.025"  # benchmark + 1.5 %, plus 1 % for retail accounts
+cash_interest = "0"  # none on the first 10,000 USD
+E1 = true
+E2 = true
+E3 = true
+sources = [
+    "https://www.interactivebrokers.ie/en/pricing/commissions-metals.php",
+    "https://ibkb.interactivebrokers.com/article/3642",
+    "https://www.interactivebrokers.com/en/accounts/fees/pricing-interest-rates.php",
+    "https://www.interactivebrokers.com/docs/tws-api/doc/notes-limitations/limitations/paper-trading",
+]
+evidence = "IBKR pages refuse automated reading (HTTP 403); figures from their search snippets. Spread equal to the cash market, hence the measured tick spread. TWS API and paper account from the IBKR documentation."
+
+# /////////////////////////////////////////////////////////////////////
+# C2 — PHYSICAL GOLD ETC, USD LINE (iShares Physical Gold, IGLN, LSE)
+# /////////////////////////////////////////////////////////////////////
+
+[brokers.ibkr-etc]
+candidate = "C2"
+product = "iShares Physical Gold ETC, IE00B4ND3602, IGLN on the London Stock Exchange in USD"
+spread_share = "0.0002"
+commission_share = "0.0005"
+commission_min = "4"
+markup = "0.0012"  # yearly fee, not a financing; no reference rate
+plus_reference = false
+cash_interest = "0"
+exchange = ["Europe/London", "08:00", "16:30"]
+E1 = true
+E2 = true
+E3 = true
+sources = [
+    "https://www.justetf.com/de-en/etf-profile.html?isin=IE00B4ND3602",
+    "https://www.blackrock.com/lu/individual/en/products/258441",
+    "https://www.blackrock.com/gls-download/literature/kiid/eu-priips-ishares-physical-gold-etc-ie00b4nd3602-fr.pdf",
+    "https://hl.co.uk/shares/shares-search-results/i/ishares-physical-metals-plc-physical-gold-u/share-research",
+    "https://guyrutenberg.com/2025/01/04/tiered-vs-fixed-commissions-in-ibkr",
+    "https://www.interactivebrokers.com/docs/tws-api/doc/notes-limitations/limitations/paper-trading",
+]
+evidence = "Fee 0.12 % and USD line from justETF; entitlement 0.019429105 oz (20 March 2025) to 0.019391559 oz (29 October 2026), a 0.12 % yearly decline, from BlackRock. French KID exists. Spread 0.02 % indicative from Hargreaves Lansdown. IBKR Fixed 0.05 % with a 4 USD minimum from a January 2025 third-party post: the IBKR page refuses automated reading."
+
+# /////////////////////////////////////////////////////////////////////
+# C3 — CME 1-OUNCE GOLD FUTURE (1OZ)
+# /////////////////////////////////////////////////////////////////////
+
+[brokers.ibkr-future]
+candidate = "C3"
+product = "CME 1-Ounce Gold futures, 1OZ, cash settled, tick 0.25 USD"
+E1 = true
+E2 = true
+E3 = false
+sources = [
+    "https://www.cmegroup.com/markets/metals/precious/1-ounce-gold.contractSpecs.html",
+    "https://cmegroup.com/newsletters/infocus/2025/01/announcing-1-ounce-gold-futures.html",
+]
+evidence = "Listed in January 2025: no price history for 2020 to 2024, and the spot ticks hold neither its basis nor its rolls. E3 fails, so its costs are not measured."

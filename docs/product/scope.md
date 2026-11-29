@@ -35,7 +35,9 @@ Tick data comes from manual JForex exports, imported with `ttf data import jfore
 
 ## Instrument
 
-The instrument actually traded, a CFD, a future or another product exposed to gold, is not decided yet. Simulations currently assume a gold CFD held without leverage: a spread, a slippage of 0.10 USD and a yearly financing charge on the position held overnight. The decision changes the costs and the financing, so it is due before the end of phase 1.
+The framework trades a **gold CFD**, held without leverage. The [instrument decision](../workstreams/instrument-decision.md) compared it with a physically backed gold ETC and the CME 1-ounce gold future on the costs of five archived profiles. The CFD costs 106.6 USD a year on average against 209.1 USD for the ETC, and the future has no price history before 2025. The ETC is far cheaper to hold and dearer to trade, so the decision is reopened for the profile of the first candidate for paper trading, and if short selling or leverage enter the scope.
+
+The default costs follow IG's conditions of 29 November 2026: a yearly carry of 6.92 %, the reference rate plus 3 %, and the spread measured in the ticks, wider than IG's documented 0.30 USD, with a slippage of 0.10 USD.
 
 ## Out of scope for now
 

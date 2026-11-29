@@ -145,3 +145,11 @@ sources = ["ev-2019"]
 ticks = [2020-01-01, 2025-12-31]
 seed = 20261129
 workstream = "hmm-regimes.md"
+
+[instrument-decision]
+archive = "instrument-decision.json"
+script = "instrument_decision.py"
+arguments = ["{data}", "{ticks}", "{archives}/measured-spread.json"]
+sources = ["ev-2019"]
+ticks = [2020-01-01, 2025-12-31]
+workstream = "instrument-decision.md"

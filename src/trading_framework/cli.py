@@ -72,6 +72,8 @@ STRATEGIES = {
     "buy-and-hold": BuyAndHold,
 }
 HISTORY_DAYS = 400  # calendar days loaded before --from, to warm the indicators
+# Yearly carry of a long gold CFD at IG: 30-day SOFR of 12 November 2026 plus 3 %.
+FINANCING = 0.0692
 STRESS = Decimal("1.5")  # spread and financing factor of the stress costs
 DATE = ["%Y-%m-%d"]
 # Keys every journal line may carry; the others come from the strategy's context.
@@ -486,7 +488,7 @@ def walk_forward_command(
     param: ParamOption = None,
     spread: SpreadOption = "measured",
     slippage: SlippageOption = 0.10,
-    financing_rate: FinancingOption = 0.05,
+    financing_rate: FinancingOption = FINANCING,
     capital: CapitalOption = float(CAPITAL),
     store: StoreOption = None,
     as_json: JsonOption = False,
@@ -618,7 +620,7 @@ def backtest(
     param: ParamOption = None,
     spread: SpreadOption = "measured",
     slippage: SlippageOption = 0.10,
-    financing_rate: FinancingOption = 0.05,
+    financing_rate: FinancingOption = FINANCING,
     capital: CapitalOption = float(CAPITAL),
     journal: Annotated[
         bool, typer.Option("--journal", help="Also show every decision.")

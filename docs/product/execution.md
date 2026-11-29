@@ -42,4 +42,4 @@ A broker is chosen on these criteria:
 | MetaTrader 5        | Python integration through the terminal  |
 | OANDA               | Compatibility to check per legal entity  |
 
-The final choice depends on access conditions, contractual restrictions, instruments and costs. No broker is selected yet. The choice is tied to the instrument decision of [phase 1](roadmap.md#phase-1-foundations).
+The final choice depends on access conditions, contractual restrictions, instruments and costs. No broker is selected yet. The [instrument decision](../workstreams/instrument-decision.md) keeps the gold CFD, and its default costs follow IG's conditions; the broker is chosen in [phase 5](roadmap.md#phase-5-broker-integration) among those offering the instrument.

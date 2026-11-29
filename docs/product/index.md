@@ -30,7 +30,7 @@ The project must stay usable on modest hardware, a CPU without GPU, while leavin
 
 ## Where it stands
 
-Version 0.16 sits between phase 1, foundations, and phase 2, quantitative research. The research loop is complete for daily XAU/USD bars: data store, simulator with measured costs, walk-forward validation, robustness tests, reproducible experiments and a command line. Four strategy families have been judged against thresholds fixed in advance. None has passed, so none is a candidate for paper trading yet. The [roadmap](roadmap.md) gives the detail.
+Version 0.17 sits between phase 1, foundations, and phase 2, quantitative research. The research loop is complete for daily XAU/USD bars: data store, simulator with measured costs, walk-forward validation, robustness tests, reproducible experiments and a command line. Four strategy families have been judged against thresholds fixed in advance. None has passed, so none is a candidate for paper trading yet. The [roadmap](roadmap.md) gives the detail.
 
 ## Pages
 
