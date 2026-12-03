@@ -317,3 +317,61 @@ def test_walk_forward_on_four_hour_bars_flat_overnight(two_years_with_pause):
             app, [*arguments, *years, "--horizon", "h4", "--flat-overnight"]
         ).output
     )
+
+
+REPORTED = [
+    "backtest",
+    "mean-reversion",
+    "-p",
+    "window=5",
+    "-p",
+    "entry=0.5",
+    "--stop-loss",
+    "0.01",
+    "--from",
+    "2024-02-01",
+    "--to",
+    "2024-03-31",
+    "--json",
+]
+
+
+@pytest.mark.usefixtures("home")
+def test_report_command_writes_a_page_next_to_the_json(tmp_path):
+    result = runner.invoke(app, [*REPORTED, "--journal"])
+    assert result.exit_code == 0, result.output
+    source = tmp_path / "run.json"
+    source.write_text(result.output, encoding="utf-16")  # a PowerShell redirect
+    result = runner.invoke(app, ["report", str(source)])
+    assert result.exit_code == 0, result.output
+    page = (tmp_path / "run.html").read_text(encoding="utf-8")
+    assert page.startswith("<!doctype html>")
+    assert page.count("<svg") == 3
+    assert "stop-loss" in page
+
+
+@pytest.mark.usefixtures("home")
+def test_report_command_reads_stdin(tmp_path):
+    report = runner.invoke(app, REPORTED).output
+    target = tmp_path / "out.html"
+    result = runner.invoke(app, ["report", "-", "-o", str(target)], input=report)
+    assert result.exit_code == 0, result.output
+    assert "add --journal" in result.output
+    assert "<svg" not in target.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("content", "arguments", "message"),
+    [
+        ("{", [], "Expecting"),
+        ('{"scenarios": {}}', [], "not an output of `ttf backtest --json`"),
+        (None, ["-"], "--output is required"),
+    ],
+)
+def test_report_command_rejects_bad_input(tmp_path, content, arguments, message):
+    source = tmp_path / "bad.json"
+    if content is not None:
+        source.write_text(content, encoding="utf-8")
+    result = runner.invoke(app, ["report", *(arguments or [str(source)])])
+    assert result.exit_code == 1
+    assert message in result.output

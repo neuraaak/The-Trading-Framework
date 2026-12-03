@@ -50,6 +50,8 @@ ttf data verify         # stored tick days against their fingerprints in the loc
 ttf strategies          # strategies and their default parameters
 ttf backtest mean-reversion -p window=50 -p entry=1.5 --from 2024-01-01 --to 2025-12-31
 ttf walk-forward mean-reversion -p window=10,20,50 -p entry=1.0,1.5,2.0 --from-year 2021 --to-year 2025
+ttf backtest mean-reversion --from 2024-01-01 --to 2025-12-31 --json --journal > run.json
+ttf report run.json     # run.html: settings, metrics and, with --journal, curves and decisions
 ```
 
 `ttf backtest` compares the strategy with buy-and-hold of one ounce, at the spread
@@ -61,6 +63,11 @@ output.
 equal exposure, at main and stress costs, and checks the S1 to S8 thresholds of
 the [walk-forward validation](docs/workstreams/walk-forward.md). Comma-separated
 values make a grid: each fold then selects the best training Sharpe.
+
+`ttf report` turns a `ttf backtest --json` output into a static HTML page: the
+settings, the metrics next to one ounce and, when the output holds the journal,
+the price with the positions, the account value, the drawdown and the decisions.
+The page needs no network and opens offline; `-` reads the JSON from stdin.
 
 ## Documentation
 
