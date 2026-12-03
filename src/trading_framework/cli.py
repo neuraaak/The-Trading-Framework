@@ -10,6 +10,7 @@
 # ///////////////////////////////////////////////////////////////
 # Standard library
 import json
+import sys
 from bisect import bisect_left
 from collections.abc import Sequence
 from dataclasses import fields
@@ -64,6 +65,10 @@ from trading_framework.infrastructure.execution.simulated import (
     SPREAD,
     CostModel,
     SimulatedBroker,
+)
+from trading_framework.infrastructure.reports.backtest import (
+    backtest_report,
+    is_backtest,
 )
 
 # ///////////////////////////////////////////////////////////////
@@ -810,6 +815,49 @@ def backtest(
     console.print(_panel(metrics, "Metrics"))
     if journal:
         console.print(_panel(_decisions(result["journal"]), "Decisions"))
+
+
+@app.command("report", no_args_is_help=True)
+def report_command(
+    source: Annotated[
+        Path,
+        typer.Argument(
+            metavar="JSON", help="Output of `ttf backtest --json`, or - for stdin."
+        ),
+    ],
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="HTML file.", show_default="<JSON>.html"),
+    ] = None,
+) -> None:
+    """Static HTML report of a backtest: settings, metrics against one ounce and,
+    with `--journal`, the price, value and drawdown curves and the decisions.
+
+    The page is self-contained and opens offline.
+    """
+    if str(source) == "-" and output is None:
+        raise _fail("--output is required when the JSON comes from stdin")
+    try:
+        # Bytes: json detects UTF-8, or the UTF-16 that PowerShell redirects write.
+        raw = sys.stdin.buffer.read() if str(source) == "-" else source.read_bytes()
+        report = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise _fail(f"{source}: {error}") from error
+    if not is_backtest(report):
+        raise _fail(f"{source} is not an output of `ttf backtest --json`")
+    target = output or source.with_suffix(".html")
+    try:
+        page = backtest_report(report, METRICS)
+    except (KeyError, TypeError, ValueError, ArithmeticError) as error:
+        raise _fail(f"{source}: malformed backtest output ({error!r})") from error
+    try:
+        target.write_text(page, "utf-8", newline="\n")
+    except OSError as error:
+        raise _fail(error) from error
+    rows = [("report", str(target))]
+    if "journal" not in report:
+        rows.append(("journal", Text("none: add --journal for the curves", VALUE)))
+    console.print(_panel(_fields(rows), "Report"))
 
 
 # ///////////////////////////////////////////////////////////////

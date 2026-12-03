@@ -62,6 +62,7 @@ Planned:
 | 4.1 | `ttf` command line                                                                                           | 0.9.0   |
 | 4.2 | Command line for data and backtests: `ttf data import`, `status`, `verify`, `ttf strategies`, `ttf backtest` | 0.14.0  |
 | 4.3 | `ttf walk-forward`                                                                                           | 0.15.0  |
+| 4.4 | `ttf report`: static HTML report of a backtest, from its `--json` output                                     | 0.23.0  |
 
 The command line came early, to run the research of phases 1 and 2 without scripts.
 

@@ -60,7 +60,7 @@ Adapters of different ports do not know each other. The risk manager stays indep
 
 | Interface  | Use                                            | Status                                                                                            |
 | ---------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| CLI        | Automation and advanced use                    | Delivered: `ttf data`, `ttf strategies`, `ttf backtest`, `ttf walk-forward`, with `--json` output |
+| CLI        | Automation and advanced use                    | Delivered: `ttf data`, `ttf strategies`, `ttf backtest`, `ttf walk-forward`, with `--json` output, and `ttf report` |
 | Python SDK | Developing and extending the framework         | Usable through the package; no stable public API before 1.0                                       |
 | Notebooks  | Quantitative research and training             | Planned                                                                                           |
 | REST API   | Integration with external systems              | Planned                                                                                           |
