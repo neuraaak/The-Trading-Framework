@@ -24,32 +24,34 @@ Decided in advance:
 
 ## Feed source
 
-Two sources were considered: the demonstration environment of IG, whose conditions set the [default costs](instrument-decision.md#results), and Dukascopy's JForex, the source of the [tick store](tick-data.md). The facts below come from the public pages of both, read on 3 December 2026.
+Three sources were considered: IG, whose conditions set the [default costs](instrument-decision.md#results); cTrader, a [candidate broker platform](../product/execution.md#brokers) offered by several brokers; and Dukascopy's JForex, the source of the [tick store](tick-data.md). The facts below come from their public pages, read on 3 and 4 December 2026.
 
-| #   | Criterion                                 | IG demonstration                                                                                                 | JForex demonstration                                                                                                                                 |
-| --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F1  | Interface usable from Python              | REST and Lightstreamer streaming; official Lightstreamer clients, and the community `trading-ig` library        | Java SDK only; Python needs a JVM bridge. The FIX API covers foreign exchange only, so no gold                                                       |
-| F2  | Runs without a graphical terminal         | Yes                                                                                                              | Yes: the SDK runs without the JForex platform                                                                                                        |
-| F3  | Account lasting a run of several weeks    | No expiry stated on the API pages; to confirm at step 1                                                          | **No**: a demonstration account expires after 14 days and is not extended; a new one must be opened                                                 |
-| F4  | Real-time bid and ask of XAU/USD          | Bid and ask of the spot gold CFD, streamed in MERGE or DISTINCT mode, up to 40 subscriptions per connection     | Ticks of XAU/USD from Dukascopy's single feed                                                                                                        |
-| F5  | Same prices as the instrument traded      | **Yes**: IG's own quote of the CFD whose conditions set the default costs                                        | No: Dukascopy's quote, not the broker's                                                                                                             |
-| F6  | Same prices as the history                | No: the gap between IG's quote and the tick store must be measured                                               | **Yes**: the feed of the tick store                                                                                                                  |
-| F7  | Path to the DEMO mode                     | IG is a [candidate broker](../product/execution.md#brokers); the same adapter can later send demonstration orders | Dukascopy is not a candidate broker                                                                                                                  |
-| F8  | Terms compatible with the framework       | API free within the default quotas; credentials kept local                                                       | The terms followed by the [tick guide](../guides/jforex-tick-data.md) forbid automated access to the data; using the SDK as a feed needs a legal check |
+| #   | Criterion                              | IG                                                                                                            | cTrader Open API                                                                                       | JForex                                                                                                    |
+| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| F0  | API on a demonstration account alone   | **No**: an API key needs a live account, to which the demonstration account is linked                         | **Yes**: the API works with demonstration and live accounts, on fully separate servers                 | Yes                                                                                                       |
+| F1  | Interface usable from Python           | REST and Lightstreamer streaming; community `trading-ig` library                                              | Official Python SDK, `OpenApiPy`; Protobuf over TLS                                                     | Java SDK only; the FIX API covers foreign exchange only, so no gold                                       |
+| F2  | Runs without a graphical terminal      | Yes                                                                                                           | Yes                                                                                                    | Yes                                                                                                       |
+| F3  | Account lasting a run of several weeks | Not stated                                                                                                    | Not stated for the broker; to confirm at step 1. Access tokens last about 30 days and refresh          | **No**: a demonstration account expires after 14 days                                                     |
+| F4  | Real-time bid and ask of XAU/USD       | Bid and ask streamed                                                                                          | Spot events with bid and ask, after a subscription per symbol; gold depends on the broker             | Ticks from Dukascopy's single feed                                                                        |
+| F5  | Same prices as the history             | No                                                                                                            | No                                                                                                     | **Yes**                                                                                                   |
+| F6  | Path to the DEMO mode                  | Yes, through the live account                                                                                 | Yes: the same adapter can later send demonstration orders                                              | Dukascopy is not a candidate broker                                                                       |
+| F7  | Terms compatible with the framework    | Credentials of a real-capital account in the chain, against the [separation of modes](../product/execution.md) | Demonstration credentials only                                                                         | The terms followed by the [tick guide](../guides/jforex-tick-data.md) forbid automated access to the data |
 
-Known limits of IG, to design for: 60 non-trading requests a minute per application and 30 per account, 10,000 historical points a week, lower limits on the demonstration environment that may change without notice; session tokens invalidated by the weekend maintenance; Lightstreamer connections reported to drop every few hours. The feed must therefore reconnect on its own, and the PAPER mode reads no history from IG: its warm-up comes from the local tick store.
+**Decision of 4 December 2026: cTrader Open API, on a demonstration account.** IG fails F0: its key would come from a live account, which mixes real-capital credentials into a PAPER run. JForex fails F1 for gold and F3. cTrader fails only F5, like IG, so the gap between the broker's quote and the tick store is measured, not assumed.
 
-**Recommendation: the IG demonstration feed.** JForex fails F3 and F1 for a run of several weeks from Python, and F8 is at best uncertain. IG fails only F6, and that gap is itself worth measuring: the instrument decision had to assume IG's gold spread, since its French pages give none ([reading](instrument-decision.md#reading)). A run on IG's feed measures it. The tick store stays the source of the history and of the warm-up; nothing is downloaded from Dukascopy.
+The broker hosting the demonstration account is chosen at step 1, among cTrader brokers open to a client resident in France and listing XAU/USD. Its quote is not IG's: the default costs stay IG's, and the run measures how far this broker's spread sits from them.
 
-Sources: [IG API FAQ](https://net-labs.ig.com/faq.html), [IG streaming guide](https://net-labs.ig.com/streaming-api-guide.html), [trading-ig FAQ](https://trading-ig.readthedocs.io/en/latest/faq.html), [JForex API](https://www.dukascopy.com/europe/english/forex/api/jforex-api/), [Dukascopy demonstration account](https://www.dukascopy.com/europe/english/cfd/open-demo-account/), [Dukascopy FIX API](https://www.dukascopy.com/europe/english/forex/api/fix-api/).
+Known limits of cTrader, to design for: 50 requests a second per connection, 5 for history; a heartbeat every 10 seconds; spot prices as integers in units of 1/100,000. The PAPER mode reads no history from the broker: its warm-up comes from the local tick store.
+
+Sources: [IG trading APIs](https://www.ig.com/en/trading-platforms/trading-apis/how-to-use-ig-api), [IG API FAQ](https://net-labs.ig.com/faq.html), [cTrader Open API](https://help.ctrader.com/open-api), [cTrader authentication](https://help.ctrader.com/open-api/account-authentication), [cTrader messages](https://help.ctrader.com/open-api/messages/), [cTrader endpoints](https://help.ctrader.com/open-api/proxies-endpoints/), [JForex API](https://www.dukascopy.com/europe/english/forex/api/jforex-api/), [Dukascopy demonstration account](https://www.dukascopy.com/europe/english/cfd/open-demo-account/), [Dukascopy FIX API](https://www.dukascopy.com/europe/english/forex/api/fix-api/).
 
 ## Requirements
 
 | Item          | Rule                                                                                                                                                                                                      |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Command       | `ttf paper`, a command of its own as the [execution modes](../product/execution.md#modes) decide; no option of `ttf backtest` switches to it                                                              |
-| Credentials   | Environment variables, never in a configuration file of the repository; the adapter refuses any address other than IG's demonstration environment                                                        |
-| Feed          | A new `QuoteStream` port of the application layer, implemented by an IG adapter; adapters of different ports stay unaware of each other                                                                  |
+| Credentials   | Environment variables, never in a configuration file of the repository; the adapter refuses any server other than cTrader's demonstration server                                                        |
+| Feed          | A new `QuoteStream` port of the application layer, implemented by a cTrader adapter; adapters of different ports stay unaware of each other                                                                  |
 | Recording     | Every quote received is written, before any use, to a local append-only file under the data folder, with its receipt time; it is never committed nor redistributed                                       |
 | Bars          | Built in the domain from the mid of the quotes, with the windows and session edges of the [intraday replay](intraday-replay.md#bars); the same code builds the bars of the replay of the recording       |
 | Horizon       | Four-hour bars, flat overnight, the day-trading horizon of the [horizons decision](horizons.md)                                                                                                         |
@@ -94,24 +96,24 @@ These figures judge nothing. They are reported for the workstreams that will nee
 
 | Measure                    | Purpose                                                                                                                                                     |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IG spread at the fills     | Median and 95th percentile against IG's documented 0.30 USD and the tick store's measured spread: the uncertainty left open by the instrument decision      |
-| Gap between IG and the store | Median gap between IG's mid and Dukascopy's mid over the same minutes, once the user has imported the run's weeks by a manual JForex export                |
+| Broker spread at the fills | Median and 95th percentile against IG's documented 0.30 USD, the default, and the tick store's measured spread                                             |
+| Gap between the broker and the store | Median gap between the broker's mid and Dukascopy's mid over the same minutes, once the user has imported the run's weeks by a manual JForex export |
 | Latency                    | Time from a quote's market time to its receipt, and from a bar's close to its decision                                                                      |
 | Paper returns              | Both strategies, net of costs, against the replay of the same weeks                                                                                         |
 | Resources                  | CPU, memory and disk of a run, the first technical measures of the [validation](../product/validation.md#performance-measures)                            |
 
-Decided in advance: an IG spread above the measured spread of the store by more than half, in median, reopens the default costs in a workstream of their own. The archived experiments are not replayed.
+Decided in advance: a broker spread above the measured spread of the store by more than half, in median, reopens the default costs in a workstream of their own. The archived experiments are not replayed.
 
 ## Out of scope
 
 - Judging a strategy, position sizing and volatility control: they wait for the first candidate.
 - The SHADOW and DEMO modes, orders to a broker, and broker-side stops.
-- Any reading of history from IG, and any automated download from Dukascopy.
+- Any reading of history from the broker, and any automated download from Dukascopy.
 
 ## Steps after validation
 
-1. Open the IG demonstration account and its API key; confirm F3 and the gold instrument identifier.
-2. `QuoteStream` port, IG adapter and recording, with tests on recorded quotes only.
+1. Choose the cTrader broker, open its demonstration account, register the Open API application; confirm F3, F4 and the gold symbol.
+2. `QuoteStream` port, cTrader adapter and recording, with tests on recorded quotes only.
 3. Bars built from quotes, shared with the replay; P1 checked on a recording before any live run.
 4. `ttf paper`, its journal, the restart and `ttf paper kill`.
 5. The four-week run, then the results on this page.
